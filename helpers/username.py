@@ -2,10 +2,12 @@ from dotenv import load_dotenv
 import os, requests
 
 load_dotenv()
-IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
 
-#getenv so the ig and blooio servers still start before the messenger page token is in .env
-MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
+#access tokens
+IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
+MESSENGER_ACCESS_TOKEN = os.environ["MESSENGER_ACCESS_TOKEN"]
+
+#FUNCTIONS FOR USERNAMES
 
 def username_ig(ig_id: str) -> str:
     res = requests.get(
@@ -18,8 +20,6 @@ def username_ig(ig_id: str) -> str:
     res.raise_for_status()
     return res.json()["username"]
 
-
-#messenger has no username, so the name comes from the participants of the page's conversation with them
 def username_messenger(psid: str) -> str:
     try:
         res = requests.get(
@@ -42,7 +42,7 @@ def username_messenger(psid: str) -> str:
 
     return psid
 
-
+#grab username function
 def username(id: str, channel: str) -> str:
     if(channel == "ig"):
         return username_ig(id)
@@ -50,5 +50,5 @@ def username(id: str, channel: str) -> str:
     elif(channel == "messenger"):
         return username_messenger(id)
 
-    #blooio ids are already the customer's phone number
-    return id
+    else:
+        return id

@@ -13,6 +13,7 @@ BLOOIO_BASE_URL = "https://backend.blooio.com/v2/api"
 IG_SEND_URL = "https://graph.instagram.com/v25.0/me/messages"
 MESSENGER_SEND_URL = "https://graph.facebook.com/v25.0/me/messages"
 
+#sender function for instagram
 def send_ig_message(recipient_id: str, text: str) -> bool:
     try:
         res = requests.post(
@@ -29,7 +30,7 @@ def send_ig_message(recipient_id: str, text: str) -> bool:
         print(f"[IG] send to {recipient_id} errored: {e}")
         return False
 
-
+#sender function for messenger
 def send_messenger_message(recipient_id: str, text: str) -> bool:
     try:
         res = requests.post(
@@ -46,7 +47,7 @@ def send_messenger_message(recipient_id: str, text: str) -> bool:
         print(f"[MESSENGER] send to {recipient_id} errored: {e}")
         return False
 
-
+#sender function for blooio
 def send_blooio_message(recipient: str, text: str) -> bool:
     try:
         res = requests.post(

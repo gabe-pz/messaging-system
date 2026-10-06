@@ -8,30 +8,26 @@ load_dotenv()
 redis_client: Redis = Redis.from_env() 
 
 
-# MEMORY LIMITS
+#max length of message history
 MAX_ENTRIES: int = 12
 
 #once a list is full, every turn except the last KEEP_RECENT is folded into one summary entry
 KEEP_RECENT: int = 4
 
 
-# SUMMARY MODEL
+#model to summarize
 SUMMARY_URL: str = "https://openrouter.ai/api/v1/chat/completions"
-
 SUMMARY_MODEL: str = "z-ai/glm-5.3-flash"
-
 OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY")
 
-
-# HIL LISTS
-#ids waiting to send pictures after asking about a custom service
+#ids waiting for hils to be triggered
 HIL_QUEUE_KEY: str = "hil_queue"
 
 #ids handed to a human, the system never responds to them
 RESTRICTED_KEY: str = "hil_restricted"
 
 
-# SUMMARY PROMPT
+#prompt for summary
 SUMMARY_PROMPT: str = """
 Summarize this text conversation between Filthy Wraps, a car customization shop, and one customer, so the shop's agent can keep going without the full history.
 The input is JSON, oldest first: user_message_N is the customer and agent_response_to_user_message_N is the shop's reply to it. A conversation_summary entry already covers even earlier messages, merge it in.
@@ -44,7 +40,7 @@ Only use facts from the conversation. No greeting, no advice, no markdown, no em
 """
 
 
-#read, turns json strings into dicts, and leaves plain text as is 
+#read function for message history
 def read(key: str) -> list:
     values_as_text: list[str] = redis_client.lrange(key, 0, -1)
     values: list = []
@@ -59,7 +55,7 @@ def read(key: str) -> list:
     return values
 
 
-# SUMMARIZE
+#summarize for message history length exceeding max lenght
 def summarize(id: str) -> None:
     user_key: str = f"{id}_usermsg"
 
@@ -132,8 +128,21 @@ def summarize(id: str) -> None:
     finally:
         redis_client.delete(lock_key)
 
+#read function for message history
+def read(key: str) -> list:
+    values_as_text: list[str] = redis_client.lrange(key, 0, -1)
+    values: list = []
 
-#write
+    for value_as_text in values_as_text:
+        try:
+            value: dict = json.loads(value_as_text)
+            values.append(value)
+        except json.JSONDecodeError:
+            values.append(value_as_text)
+
+    return values
+
+#write for message history
 def write(key: str, value) -> None:
 
     #ensure staying within limit, folded when the agent reply is stored so a summary never delays a reply
@@ -150,30 +159,33 @@ def write(key: str, value) -> None:
     else:
         redis_client.rpush(key, value) 
 
-#BOOK STATE
-#overwrites only the fields given, like {"car_model": "..."}, the other fields stay
+
+#write function for booking state 
 def write_bs(key: str, value: dict) -> None:
     redis_client.hset(key, values=value)
 
-#every field as one dict, {} when nothing was written yet
+#read function for booking state
 def read_bs(key: str) -> dict:
     book_state: dict = redis_client.hgetall(key)
 
     return book_state
 
 
-# ID LISTS
+#function to add user id 
 def add_id(key: str, id: str) -> None:
     redis_client.rpush(key, id)
 
 
-def has_id(key: str, id: str) -> bool:
-    ids: list[str] = redis_client.lrange(key, 0, -1)
-
-    return id in ids
-
-
+#function to remove user id
 def remove_id(key: str, id: str) -> None:
     redis_client.lrem(key, 0, id)
 
 
+#function to determine user id 
+def has_id(key: str, id: str) -> bool:
+    ids: list[str] = redis_client.lrange(key, 0, -1)
+
+    if(id in ids):
+        return True
+    else:
+        return False 

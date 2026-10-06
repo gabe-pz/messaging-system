@@ -30,6 +30,8 @@ from src.prompts.general import closing_enforce as closingE
 from src.prompts.general import closing_regen_sys_prompt as closingRE
 from src.prompts.general import phone_gen_sys_prompt as phoneSP
 
+from helpers import nlp_functions as nlpF
+
 import os, requests, json
 
 #API key
@@ -142,36 +144,6 @@ def service_and_pricing_analyzer(state: dict) -> list[str]:
 
 #generator functions for service and pricing
 def service_and_pricing_generator(state: dict, service_details: list) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": spgSP.s_p_generator_system_prompt(), "cache_control": {"type": "ephemeral"}}
-    system_message: dict = {"role": "system", "content": [system_block]}
-
-    #compact json with no extra spaces or escaped unicode
-    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
-
-    #assemble the details
-    details: str = ""
-    for service_detail in service_details:
-        details += json.dumps(service_detail) + "\n"
-
-    #create the text to pass
-    user_text: str = f"SERVICE_DETAILS: {details}\n STATE: {state_as_text}"
-    user_message: dict = {"role": "user", "content": user_text}
-
-    #prepare the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    #send request
-    response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    response.raise_for_status()
-
-    #grab reply
-    result: dict = response.json()
-    reply: str = result["choices"][0]["message"]["content"]
-
     return reply
 
 #enforcment function for service and pricing
