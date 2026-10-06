@@ -16,33 +16,18 @@ GENERATOR_MODEL: str = "z-ai/glm-5.3"
 
 
 #call to llm generator model
-def call_llm(system_prompt: str, state: dict, details: list, max_tokens: int) -> str:
+def call_llm(system_prompt: str, user_text: str, max_tokens: int, effort: str) -> str:
     #system prompt
     system_block: dict = {"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}
     system_message: dict = {"role": "system", "content": [system_block]}
 
-    #formulate the state as text
-    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":")) 
-
     #form the user message
-    user_text: str = ""
-    if(details != []):
-        #assemble the details
-        details: str = ""
-        for service_detail in service_details:
-            details += json.dumps(service_detail) + "\n"
-
-        user_text = f"DETAILS: {details}\n STATE: {state_as_text}"
-
-    else: 
-        user_text = f"STATE: {state_as_text}"
-
     user_message: dict = {"role": "user", "content": user_text}
 
     #prepare the request
     headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
     provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
+    reasoning_settings: dict = {"effort": effort}
     payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
 
     #send request
@@ -53,8 +38,8 @@ def call_llm(system_prompt: str, state: dict, details: list, max_tokens: int) ->
     result: dict = response.json()
     llm_reply: str = result["choices"][0]["message"]["content"]
 
-
     return llm_reply
 
-
+def call_som():
+    pass
 

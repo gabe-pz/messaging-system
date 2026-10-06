@@ -42,10 +42,6 @@ OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY")
 DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
 ROUTER_MODEL: str = "typesafe/jev-1.13"
 
-#GLM model for G and Potentially E
-GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
-GENERATOR_MODEL: str = "z-ai/glm-5.3"
-
 #open up files
 with open("details-json/service_pricing_details.json", "r") as file: 
     s_p_details_dict: dict = json.load(file)
@@ -54,8 +50,40 @@ with open("details-json/business_operations_details.json", "r") as file:
     b_o_details_dict: dict = json.load(file)
 
 
-# BOOKING LINK
+#BOOKING LINK
 BOOKING_LINK: str = "https://filthy-booking-website.vercel.app"
+
+
+#MAX TOKENS
+S_P_GEN_MAX_TOKENS: int = 8000
+S_P_REGEN_MAX_TOKENS: int = 8000
+B_O_GEN_MAX_TOKENS: int = 8000
+B_O_REGEN_MAX_TOKENS: int = 5000
+S_RH_GEN_MAX_TOKENS: int = 8000
+ACK_GEN_MAX_TOKENS: int = 8000
+ESCALATION_GEN_MAX_TOKENS: int = 8000
+BOOKING_GEN_MAX_TOKENS: int = 8000
+BOOKING_REGEN_MAX_TOKENS: int = 8000
+CAR_MODEL_INT_GEN_MAX_TOKENS: int = 7000
+CLOSING_GEN_MAX_TOKENS: int = 8000
+CLOSING_REGEN_MAX_TOKENS: int = 8000
+PHONE_CALL_GEN_MAX_TOKENS: int = 8000
+
+
+#EFFORT LEVEL
+S_P_GEN_EFFORT: str = "medium"
+S_P_REGEN_EFFORT: str = "medium"
+B_O_GEN_EFFORT: str = "medium"
+B_O_REGEN_EFFORT: str = "medium"
+S_RH_GEN_EFFORT: str = "medium"
+ACK_GEN_EFFORT: str = "medium"
+ESCALATION_GEN_EFFORT: str = "medium"
+BOOKING_GEN_EFFORT: str = "medium"
+BOOKING_REGEN_EFFORT: str = "medium"
+CAR_MODEL_INT_GEN_EFFORT: str = "medium"
+CLOSING_GEN_EFFORT: str = "medium"
+CLOSING_REGEN_EFFORT: str = "medium"
+PHONE_CALL_GEN_EFFORT: str = "medium"
 
 
 #main route function
@@ -144,7 +172,18 @@ def service_and_pricing_analyzer(state: dict) -> list[str]:
 
 #generator functions for service and pricing
 def service_and_pricing_generator(state: dict, service_details: list) -> str:
-    return reply
+    #compact json with no extra spaces or escaped unicode
+    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
+
+    #assemble the details
+    details: str = ""
+    for service_detail in service_details:
+        details += json.dumps(service_detail) + "\n"
+
+    #create the text to pass
+    user_text: str = f"SERVICE_DETAILS: {details}\n STATE: {state_as_text}"
+
+    return nlpF.call_llm(spgSP.s_p_generator_system_prompt(), user_text, S_P_GEN_MAX_TOKENS, S_P_GEN_EFFORT)
 
 #enforcment function for service and pricing
 def service_and_pricing_enforcer(state: dict, response: str) -> bool:
@@ -179,10 +218,6 @@ def service_and_pricing_enforcer(state: dict, response: str) -> bool:
 #regeneration functions for service and pricing
 def service_and_pricing_regen(state: dict, service_details: list, response: str) -> str: 
 
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": spRE.s_p_regenerator_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
@@ -193,23 +228,8 @@ def service_and_pricing_regen(state: dict, service_details: list, response: str)
 
     #create the text to pass
     user_text: str = f"SERVICE_DETAILS: {details}\n STATE: {state_as_text}\n FLAGGED_RESPONSE: {response}"
-    user_message: dict = {"role": "user", "content": user_text}
 
-    #prepare the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    #send request
-    http_response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    http_response.raise_for_status()
-
-    #grab reply
-    result: dict = http_response.json()
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(spRE.s_p_regenerator_sys_prompt(), user_text, S_P_REGEN_MAX_TOKENS, S_P_REGEN_EFFORT)
 
 #analyzer functions for business operations
 def business_operations_analyzer(state: dict) -> list[dict]:
@@ -259,9 +279,6 @@ def business_operations_analyzer(state: dict) -> list[dict]:
 
 #generator functions for business operations
 def business_operations_generator(state: dict, business_details: list) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": bogSP.b_o_generator_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-    system_message: dict = {"role": "system", "content": [system_block]}
 
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
@@ -273,23 +290,8 @@ def business_operations_generator(state: dict, business_details: list) -> str:
 
     #create the text to pass
     user_text: str = f"BUSINESS_DETAILS: {details}\n STATE: {state_as_text}"
-    user_message: dict = {"role": "user", "content": user_text}
 
-    #prepare the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    #send request
-    response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    response.raise_for_status()
-
-    #grab reply
-    result: dict = response.json()
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(bogSP.b_o_generator_sys_prompt(), user_text, B_O_GEN_MAX_TOKENS, B_O_GEN_EFFORT)
 
 #enforcment functions for business operations
 def business_operations_enforcer(state: dict, response: str) -> bool:
@@ -323,11 +325,6 @@ def business_operations_enforcer(state: dict, response: str) -> bool:
 
 #regeneration functions for business operations
 def business_operations_regen(state: dict, business_details: list, response: str) -> str: 
-
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": boRE.b_o_regenerator_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
@@ -338,152 +335,48 @@ def business_operations_regen(state: dict, business_details: list, response: str
 
     #create the text to pass
     user_text: str = f"BUSINESS_DETAILS: {details}\n STATE: {state_as_text}\n FLAGGED_RESPONSE: {response}"
-    user_message: dict = {"role": "user", "content": user_text}
 
-    #prepare the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    #send request
-    http_response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    http_response.raise_for_status()
-
-    #grab reply
-    result: dict = http_response.json()
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
-
+    return nlpF.call_llm(boRE.b_o_regenerator_sys_prompt(), user_text, B_O_REGEN_MAX_TOKENS, B_O_REGEN_EFFORT)
 
 
 #generator function for services requiring humans
 def services_rh_gen(state: dict) -> str: 
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": srhSP.s_rh_system_prompt(), "cache_control": {"type": "ephemeral"}}
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     #create the text to pass
     user_text: str = f"STATE: {state_as_text}"
-    user_message: dict = {"role": "user", "content": user_text}
 
-    #prepare the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-    reasoning_settings: dict = {"effort": "medium"}
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
+    return nlpF.call_llm(srhSP.s_rh_system_prompt(), user_text, S_RH_GEN_MAX_TOKENS, S_RH_GEN_EFFORT)
 
-    #send request
-    http_response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    http_response.raise_for_status()
-
-    #grab reply
-    result: dict = http_response.json()
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
-
-
-# ACKNOWLEDGE GENERATOR
+#ACKNOWLEDGE GENERATOR
 def acknowledge_service_gen(state: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": ackSP.ack_system_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
+    #form user_text
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
-
     user_text: str = f"STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "low"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 4000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(ackSP.ack_system_prompt(), user_text, ACK_GEN_MAX_TOKENS, ACK_GEN_EFFORT)
 
 
-# ESCALATION GENERATOR
+#ESCALATION GENERATOR
 def escalation_gen(state: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": escSP.escalation_system_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     user_text: str = f"STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "low"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 4000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(escSP.escalation_system_prompt(), user_text, ESCALATION_GEN_MAX_TOKENS, ESCALATION_GEN_EFFORT)
 
 
-# BOOKING GENERATOR
+#BOOKING GENERATOR
 def booking_generator(state: dict, booking_details: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": bgSP.b_generator_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
+    #form user_text
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     details_as_text: str = json.dumps(booking_details, ensure_ascii=False)
 
     user_text: str = f"BOOKING_DETAILS: {details_as_text}\n STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "medium"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(bgSP.b_generator_sys_prompt(), user_text, BOOKING_GEN_MAX_TOKENS, BOOKING_GEN_EFFORT)
 
 
 # BOOKING ENFORCER
@@ -519,105 +412,37 @@ def booking_enforcer(state: dict, booking_details: dict, response: str) -> bool:
         return False
 
 
-# BOOKING REGEN
+#BOOKING REGEN
 def booking_regen(state: dict, booking_details: dict, response: str) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": bRE.b_regenerator_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
+    #form user_text
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     details_as_text: str = json.dumps(booking_details, ensure_ascii=False)
 
     user_text: str = f"BOOKING_DETAILS: {details_as_text}\n STATE: {state_as_text}\n FLAGGED_RESPONSE: {response}"
 
-    user_message: dict = {"role": "user", "content": user_text}
+    return nlpF.call_llm(bRE.b_regenerator_sys_prompt(), user_text, BOOKING_REGEN_MAX_TOKENS, BOOKING_REGEN_EFFORT)
 
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "medium"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
-
-
-# CAR MODEL GENERATOR
+#CAR MODEL GENERATOR
 def car_model_integrator_gen(state: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": cmiSP.car_model_int_system_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
+    #user_text form 
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     user_text: str = f"STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "low"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 4000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(cmiSP.car_model_int_system_prompt(), user_text, CAR_MODEL_INT_GEN_MAX_TOKENS, CAR_MODEL_INT_GEN_EFFORT)
 
 
-# CLOSING STATEMENTS GENERATOR
+#CLOSING STATEMENTS GENERATOR
 def closing_statements_gen(state: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": closingSP.closing_statements_system_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
+    #user text form
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     user_text: str = f"STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
+    return nlpF.call_llm(closingSP.closing_statements_system_prompt(), user_text, CLOSING_GEN_MAX_TOKENS, CLOSING_GEN_EFFORT)
 
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "low"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 4000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
-
-
-# CLOSING STATEMENTS ENFORCER
+#CLOSING STATEMENTS ENFORCER
 def closing_statements_enforcer(state: dict, response: str) -> bool:
     ENFORCE_CONFIDENCE_THRESHOLD: float = 0.65
 
@@ -648,71 +473,26 @@ def closing_statements_enforcer(state: dict, response: str) -> bool:
         return False
 
 
-# CLOSING STATEMENTS REGEN
+#CLOSING STATEMENTS REGEN
 def closing_statements_regen(state: dict, response: str) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": closingRE.closing_statements_regen_sys_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     user_text: str = f"STATE: {state_as_text}\n FLAGGED_RESPONSE: {response}"
 
-    user_message: dict = {"role": "user", "content": user_text}
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "medium"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 8000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(closingRE.closing_statements_regen_sys_prompt(), user_text, CLOSING_REGEN_MAX_TOKENS, CLOSING_REGEN_EFFORT)
 
 
-# PHONE CALL GENERATOR
+#PHONE CALL GENERATOR
 def phone_call_gen(state: dict) -> str:
-    #system prompt goes first and never changes, so it can be cached
-    system_block: dict = {"type": "text", "text": phoneSP.phone_call_system_prompt(), "cache_control": {"type": "ephemeral"}}
-
-    system_message: dict = {"role": "system", "content": [system_block]}
-
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     user_text: str = f"STATE: {state_as_text}"
 
-    user_message: dict = {"role": "user", "content": user_text}
 
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-
-    provider_settings: dict = {"order": ["z-ai"], "allow_fallbacks": True}
-
-    reasoning_settings: dict = {"effort": "low"}
-
-    payload: dict = {"model": GENERATOR_MODEL, "messages": [system_message, user_message], "provider": provider_settings, "reasoning": reasoning_settings, "max_tokens": 4000}
-
-    http_response: requests.Response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
-    http_response.raise_for_status()
-
-    result: dict = http_response.json()
-
-    reply: str = result["choices"][0]["message"]["content"]
-
-    return reply
+    return nlpF.call_llm(phoneSP.phone_call_system_prompt(), user_text, PHONE_CALL_GEN_MAX_TOKENS, PHONE_CALL_GEN_EFFORT)
 
 
-# RESTRICTED ANALYZER
+#RESTRICTED ANALYZER
 def restricted_analyzer(state: dict) -> str:
     RESTRICTED_CONFIDENCE_THRESHOLD: float = 0.45
 
@@ -745,7 +525,7 @@ def restricted_analyzer(state: dict) -> str:
     return category
 
 
-# WAITING ANALYZER
+#WAITING ANALYZER
 def waiting_analyzer(state: dict) -> str:
     WAITING_CONFIDENCE_THRESHOLD: float = 0.45
 
