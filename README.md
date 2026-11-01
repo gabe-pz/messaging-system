@@ -3,14 +3,28 @@ The goal of this project was to create a messaging system that could receive mes
 
 A variation of this system was built and deployed into production for the business Filthy Wraps LLC and in a span of 3 months has booked 830 service based jobs to the businesses calendar. During this time the output tokens per month was around 8M with an average cost per month of $17. 
 
-## Core overview
-The system uses two main major types of Natural Language Processing models for answering a message, of which serve two distinct purposes in the system, which are 
-1. Multi-Modal Large Language Models for generating a response given some details 
-2. System one models for analyzing a users message to determine information about an incoming message
+## Natural Language processing models in the system
+The system uses the two most common natural language processing models, 
 
-These two types of NLP models are then used in a programmatic manor in order to properly answer a message. They both take in a defined state, and processes it based on some rules given. An overview of a state is given below.  
+1. Traditional scaled up language models(llms)
+2. Relativity newer decision models or system one models(dlms)
 
-### State Formulation
+Both of these models are used from providers through OpenRouter via good ol' REST API
+
+The main purposes of llms in the system are the following:
+- extracting particular information from a user message
+- summarizing message history to compact it
+- generating responses to users message given some information
+- regenerating a response that has been flagged
+
+while the main purposes of dlms in the system are the following: 
+- routing states to particular categories such that a dedicated sequence of logic is executed
+- analyzing messages for determining further details about the state
+- checking messages against hard rules
+
+In the system instead of treating the models as the main piece of software that handles multiple steps and pieces of logic at once, like I have seen many others do, my goal was to only use them for particular steps and to keep them specialized in their specific tasks, such that getting optimal performance out of them on each call to them. 
+
+## State Formulation
 Firstly, a customer message is defined as the total text and media sent to the servers from the customer, in some allocated amount of time. Then a state is simply the customer message, plus message history(customer messages and system response) and the current time. 
 
 - A customer message is formed from a complete batch of information sent by a user to one of the servers, that is text and media. The code constructs this batch by capturing new POST requests from a user as they reach the server, restarting a counter each time, such that when the counter completes, the batch is considered completed. This message batch is then sent into a customer message formulation function that extracts all the information from it, process any media present, and assembles it into a defined form. 
@@ -31,7 +45,7 @@ For example, in this code the categories used were
  - booking
  - services requiring humans 
  - escalations
- -  closing statements 
+ - closing statements 
  - other
 
 And in the most general case, the set of NLP models consist of, 
