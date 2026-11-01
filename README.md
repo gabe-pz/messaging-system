@@ -1,28 +1,28 @@
 # Messaging System 
-The goal of this project was to create a messaging system that could receive messages on behalf of a business, process them in an intelligent manner, and submit a reply that is grounded in the business's details. In particular the system was designed to handle potential customers that message the business first incoming from an advertisement on a meta platform, a website quote request form, or directly to the businesses meta accounts. 
+The goal of this project was to create a messaging system that could receive messages on behalf of a business, process them in an intelligent manner, and submit a reply that is grounded in the business's details. In particular the system was designed to handle first contact from potential customers arriving via Meta ads, a website quote form, or direct messages to the businesses Meta accounts
 
-A variation of this system was built and deployed into production for the business Filthy Wraps LLC and in a span of 3 months it booked 830 service based jobs to the businesses calendar. During this time the cost per month was on average $24.20
+A variation of this system was built and deployed into production for the business Filthy Wraps LLC and in the first month it booked 193 service based jobs fully autonomously to the businesses calendar, with a total cost for usage of the models in the system of $24
 
 ## Natural Language processing models in the system
-The system uses the two most common natural language processing models, 
+The system uses two classes of language models which are, 
 
-1. Traditional scaled up language models(llms)
-2. Relativity newer decision models or system one models(dlms)
+1. Traditional scaled up language models(LLMs)
+2. Relatively newer decision models or system one models(DMs)
 
 Both of these models are used from providers through OpenRouter via good ol' REST API
 
-The main purposes of llms in the system are the following:
+The main purposes of LLMs in the system are the following:
 - extracting particular information from a user message
 - summarizing message history to compact it
 - generating responses to users message given some information
 - regenerating a response that has been flagged
 
-while the main purposes of dlms in the system are the following: 
+while the main purposes of DMs in the system are the following: 
 - routing states to particular categories such that a dedicated sequence of logic is executed
 - analyzing messages for determining further details about the state
 - checking messages against hard rules
 
-In the system instead of treating the models as the main piece of software that handles multiple steps and pieces of logic at once, like I have seen many others do, my goal was to only use them for particular steps and to keep them specialized in their specific tasks, such that getting optimal performance out of them on each call to them. 
+In the system instead of treating the models as the main piece of software that handles multiple steps and pieces of logic at once, my goal was to only use them for particular steps and to keep them specialized in their specific tasks, such that on each call getting the models best performance on a single, well defined task
 
 ## State Formulation
 Firstly, a customer message is defined as the total text and media sent to the servers from the customer, in some allocated amount of time. Then a state is simply the customer message, plus message history(customer messages and system response) and the current time. 
