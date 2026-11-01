@@ -33,10 +33,10 @@ Firstly, a customer message is defined as the total text and media sent to the s
 
 - And the time is simple formed from datetime and zoneinfo modules  
 
-### Mams  
+## Mams  
 After the state is formed at the beginning of the core function, it will then be passed into the mams function, where it returns a string that is the systems response. 
 
-The mams function processes a message by first determining what particular category of operations the message pertains to, then based upon that, will send the message to a set of NLP models that are meant to processes messages for that exact category, and finally a message will be returned. 
+The mams function processes a message by first determining what particular category of operations the message pertains to, then based upon that, will send the message to a set of language models that are meant to processes messages for that exact category, and finally a message will be returned. 
 
 For example, in this code the categories used were
 
