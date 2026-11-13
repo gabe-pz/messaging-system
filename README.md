@@ -9,20 +9,20 @@ The system uses two classes of language models which are,
 1. Traditional scaled up language models(LLMs)
 2. Relatively newer decision models or system one models(DMs)
 
-Both of these models are used from providers through OpenRouter via good ol' REST API
+Both of these models are used from providers through OpenRouter via REST API
 
 The main purposes of LLMs in the system are the following:
 - extracting particular information from a user message
 - summarizing message history to compact it
 - generating responses to users message given some information
-- regenerating a response that has been flagged
+- regenerating a response
 
 while the main purposes of DMs in the system are the following: 
 - routing states to particular categories such that a dedicated sequence of logic is executed
-- analyzing messages for determining further details about the state
-- checking messages against hard rules
+- analyzing messages to determine further details about the state
+- checking the state against some defined rules
 
-In the system instead of treating the models as the main piece of software that handles multiple steps and pieces of logic at once, my goal was to only use them for particular steps and to keep them specialized in their specific tasks, such that on each call getting the models best performance on a single, well defined task
+In this system instead of treating the models as the main piece of software that handles multiple steps and pieces of logic at once, my goal was to only use them for particular steps and to keep them specialized in their specific tasks, such that on each call getting the models best performance on a single, well defined task
 
 ## State Formulation
 Firstly, a customer message is defined as the total text and media sent to the servers from the customer, in some allocated amount of time. Then a state is simply the customer message, plus message history(customer messages and system response) and the current time. 
