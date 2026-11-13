@@ -1,7 +1,7 @@
 # Messaging System 
 The goal of this project was to create a messaging system that could receive messages on behalf of a business, process them in an intelligent manner, and submit a reply that is grounded in the business's details. In particular the system was designed to handle first contact from potential customers arriving via Meta ads, a website quote form, or direct messages to the businesses Meta accounts
 
-A variation of this system was built and deployed into production for the business Filthy Wraps LLC and in the first month it booked 193 service based jobs fully autonomously to the businesses calendar, with a total cost for usage of the models in the system of $24
+A variation of this system was built and deployed into production for the business Filthy Wraps LLC and in the first month it booked 193 service based jobs fully autonomously, with a total cost for usage of the models in the system of $24
 
 ## Natural Language processing models in the system
 The system uses two classes of language models which are, 
