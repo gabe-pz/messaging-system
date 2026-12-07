@@ -39,7 +39,3 @@ def call_llm(system_prompt: str, user_text: str, max_tokens: int, effort: str) -
     llm_reply: str = result["choices"][0]["message"]["content"]
 
     return llm_reply
-
-def call_som():
-    pass
-
