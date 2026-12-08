@@ -1,30 +1,22 @@
-import requests
+import includes.language_models.model_calls as model_call
+import requests, json 
 
-OPENROUTER_API_KEY: str = ""
-ROUTER_MODEL: str = ""
-DECISIONS_URL: str = ""
 
-def analyze(questions: list[dict], details_dict: dict, confidence_threshold: float, branch: str, state: dict):
 
-    #assemble questions and setup request
+def analyze(questions: list[dict], details_dict: dict, confidence_threshold: float, branch: str, state: dict) -> list:
+    #assemble questions 
     analyzer_questions: dict = {}
     for i, question in enumerate(questions): 
         analyzer_questions[f"{branch}_{i}"] = question
-
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    payload: dict = {"model": ROUTER_MODEL, "state": state, "questions": analyzer_questions}
-
-    #send the request 
-    response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
-    response.raise_for_status()
-
-    #extract response
-    result: dict = response.json()
+    
+    #analyzer result
+    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":")) 
+    analyzer_result = model_call.decision_model_call(state_as_text, analyzer_questions) 
 
     #get results from analyzer 
     analyzer_results: list[str] = []
     for name in analyzer_questions:
-        probability_yes: float = result["answers"][name]["noul"]
+        probability_yes: float = analyzer_result["answers"][name]["noul"]
 
         if(probability_yes > confidence_threshold):
             analyzer_results.append(name)
@@ -36,63 +28,49 @@ def analyze(questions: list[dict], details_dict: dict, confidence_threshold: flo
 
     return details
 
-#generator functions for service and pricing
-def service_and_pricing_generator(state: dict, service_details: list) -> str:
+def generator(state: dict, detail_list: list, system_prompt: str, max_tokens: int, effort_level: str) -> str:
+
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     #assemble the details
     details: str = ""
-    for service_detail in service_details:
-        details += json.dumps(service_detail) + "\n"
+    for detail in detail_list:
+        details += json.dumps(detail) + "\n"
 
     #create the text to pass
-    user_text: str = f"SERVICE_DETAILS: {details}\n STATE: {state_as_text}"
+    user_msg: str = f"DETAILS: {details}\n STATE: {state_as_text}"
 
-    return nlpF.call_llm(spgSP.s_p_generator_system_prompt(), user_text, S_P_GEN_MAX_TOKENS, S_P_GEN_EFFORT)
+    return model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)
 
-#enforcment function for service and pricing
-def service_and_pricing_enforcer(state: dict, response: str) -> bool:
-    ENFORCE_CONFIDENCE_THREASHOLD: float = 0.65 
+def enforcer(enforcer_question: dict, state: dict, system_response: str, confidence_threshold) -> bool: 
+    
+    #assemble the question 
+    enforce_q: dict = {"enforce_A": enforcer_question}
+    
+    #assemble the state
+    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":")) 
+    enforce_state: str = f"STATE: {state_as_text}\nSYSTEM_RESPONSE:\n{system_response}"
 
-    enforce_question: dict = {"type": "noul", "instructions": f"Is the agents response currenty going against any of the rules defined here\n{spE.s_p_enforce()}\n?"}
-    enforce_q: dict = {"enforce_A": enforce_question}
+    enforcer_result = model_call.decision_model_call(enforce_state, enforce_q)
 
-    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
+    probability_yes: float = enforcer_result["answers"]["enforce_A"]["noul"]
 
-    #the checker needs the conversation to catch repeats, re-asks, and the ad car
-    enforce_state: str = f"STATE: {state_as_text}\nAGENT_RESPONSE:\n{response}"
-
-    #prepare request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    payload: dict = {"model": ROUTER_MODEL, "state": enforce_state, "questions": enforce_q}
-
-    #send request
-    response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
-    response.raise_for_status()
-
-    #extract response
-    result: dict = response.json()
-
-    probability_yes: float = result["answers"]["enforce_A"]["noul"]
-
-    if(probability_yes > ENFORCE_CONFIDENCE_THREASHOLD):
+    if(probability_yes > confidence_threshold):
         return True 
-    else: 
-        return False
 
-#regeneration functions for service and pricing
-def service_and_pricing_regen(state: dict, service_details: list, response: str) -> str: 
+    return False
 
+def regenerate(state: dict, detail_list: list, system_response: str, system_prompt: str, max_tokens: int, effort_level: str) -> str:
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
     #assemble the details
     details: str = ""
-    for service_detail in service_details:
-        details += json.dumps(service_detail) + "\n"
+    for detail in detail_list:
+        details += json.dumps(detail) + "\n"
 
     #create the text to pass
-    user_text: str = f"SERVICE_DETAILS: {details}\n STATE: {state_as_text}\n FLAGGED_RESPONSE: {response}"
+    user_msg: str = f"DETAILS: {details}\n STATE: {state_as_text}\n FLAGGED_RESPONSE: {system_response}"
 
-    return nlpF.call_llm(spRE.s_p_regenerator_sys_prompt(), user_text, S_P_REGEN_MAX_TOKENS, S_P_REGEN_EFFORT)
+    return model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)

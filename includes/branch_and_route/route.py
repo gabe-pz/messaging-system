@@ -1,38 +1,24 @@
+import includes.language_models.model_calls as model_call
 
+import json, requests
 
+ROUTER_MODEL: str = "typesafe/jev-1.13"
 
-
-
-#main route function
-def route(state: dict) -> str:
-    ROUTER_MODEL: str = "typesafe/jev-1.13"
-    CONFIDENCE_THRESHOLD: float = 0.1
+def route(route_criteria: dict, route_question: dict, state: dict, confidence_threshold: float) -> str:
     
-    #*****CRITERIA DEFINED FOR ROUTING*****
-    route_criteria: dict[str, str] = {
-            "service_and_pricing": routeIn.service_and_prices_instructions(), 
-    }
-
-    #define the instructions for routing and the main question 
-    route_instructions: str = "Which category does the customers current message belong to? Read the message history first and interpret the current message in light of it (short replies like 'yes' or 'that one' continue the prior topic); classify the current message, using the history for context."
-    route_question: dict = {"type": "choice", "instructions": route_instructions+"\n"+re.route_exs(), "criteria": route_criteria}
-
-    #setup the request
-    headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
+    # route_question: dict = {"type": "choice", "instructions": route_instructions+"\n"+re.route_exs(), "criteria": route_criteria}
+    
+    #create question and state
     questions: dict = {"route": route_question}
-    payload: dict = {"model": ROUTER_MODEL, "state": state, "questions": questions}
-
-    #send the request with error handling
-    response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
-    response.raise_for_status()
-
-    #extract response
-    result: dict = response.json()
-    route_answer: dict = result["answers"]["route"]
+    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":")) 
+    route_result: dict = model_call.decision_model_call(state_as_text, questions)
+    
+    #extract results
+    route_answer: dict = route_result["answers"]["route"]
     category: str = route_answer["choice"]
     confidence: float = route_answer["confidence"]
 
-    if(confidence < CONFIDENCE_THRESHOLD):
-        return "general_text"
+    if(confidence > confidence_threshold):
+        return category
 
-    return category
+    return "not sure"

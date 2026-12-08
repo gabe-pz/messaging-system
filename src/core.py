@@ -1,11 +1,9 @@
 from json import load
 
-from helpers.state_form import message_form, message_history_form
-from helpers.log import write, write_bs, read_bs, has_id, RESTRICTED_KEY
-from helpers import senders as send
 
-from src import mams
-from src.rage_functions import restricted_analyzer
+from includes.state_form.state_creation import message_form, message_history_form
+from includes.logging.reddis_log import write, write_bs, read_bs, has_id, RESTRICTED_KEY
+from includes.messaging import senders as send
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
