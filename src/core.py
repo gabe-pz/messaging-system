@@ -1,12 +1,15 @@
-from json import load
-
-
+#helper includes
 from includes.state_form.state_creation import message_form, message_history_form
 from includes.logging.reddis_log import write, write_bs, read_bs, has_id, RESTRICTED_KEY
 from includes.messaging import senders as send
 
+#standard imports 
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from json import load
+
+#main routing 
+from src import route
 
 
 #core function that handles formulates the state, runs state check, then routes and responds to message
@@ -16,9 +19,9 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     try:
         user_message: dict = message_form(current_message_batch, channel)
 
-    #media that breaks is dropped from user_message for now...
+    #media that breaks is dropped from user_message 
     except Exception as error:
-        print(f"MESSAGE FORM ERROR: {error})
+        print(f"Message formulation error: {error}")
         
         #create user message with only the text, such that still get response
         text_batch: list = []
@@ -39,7 +42,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
     #*****WRITE THE USER MESSAGE*****
     try:
-        write(f"{id}_usermsg", user_message)
+        write(f"{id}_user_msg", user_message)
 
     except Exception as error:
         print(f"Write error: {error}")
@@ -54,65 +57,43 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}#formulate state
 
     
-    #system response
-    system_response: str = ""
-    try: 
-        #******STATE CHECK****** 
-        restricted: bool = has_id(RESTRICTED_KEY, id)
-        if(restricted):
-            print(f"RESTRICTED: {id}")
 
-            #jev decides if the message is a service or booking question the system can answer, anything else stays ignored
-            restricted_result: str = restricted_analyzer(state)
-
-            print(f"RESTRICTED RESULT: {restricted_result}")
-            print()
-
-            #answered straight from the branch so the customer stays restricted and skips mams
-            if(restricted_result == "service_and_pricing"):
-                system_response = m.service_and_pricing_branch(state, id)
-
-            elif(restricted_result == "booking"):
-                system_response = m.booking_branch(state, id)
-
-        else:
-
-            #one retry so a timed out or busy model still gets a real reply out
-            try:
-                agent_response = m.mams(state, id, channel)
-
-            except Exception as error:
-                print(f"Error with MAMS: {error}")
-                print("RETRYING")
-
-                agent_response = m.mams(state, id, channel)
-
-
-        #pricing check
-        if("$" in agent_response):
-            write_bs(f"{id}_bstate", {"pricing_state": "SENT"}) 
-
+    #*****MAIN ROUTE*****
+    #one retry so a timed out or busy model still gets a real reply out
+    try:
+        system_response: str = route.route_main(state, id, channel)
 
     except Exception as error:
-        print("CORE ERROR: " + str(error))
+        print(f"Error with MAMS: {error}")
+        print("RETRYING")
+        
+        system_response: str = route.route_main(state, id, channel)
 
     
-    #SEND RESPONSE FOR PARICULAR CHANNEL 
-    if(agent_response != ""): 
+    #*****RESPONSE CHECKS*****
+    if("$" in system_response):
+        write_bs(f"{id}_bstate", {"pricing_state": "SENT"}) 
+
+    
+    #*****SEND RESPONSE*****
+    if(system_response != ""): 
         if(channel == "ig"):
-            send.send_ig_message(id, agent_response)
+            send.send_ig_message(id, system_response)
         elif(channel == "blooio"):
-            send.send_blooio_message(id, agent_response)
+            send.send_blooio_message(id, system_response)
         elif(channel == "messenger"):
-            send.send_messenger_message(id, agent_response)
+            send.send_messenger_message(id, system_response)
 
-        print(f"AGENT SENT: {agent_response}")
+        print(f"SYSTEM SENT: {system_response}")
         print()
+    else:
+        print("System response empty error")
+   
 
-    #WRITE AGENT RESPONSE 
+    #*****WRITE SYSTEM RESPONSE*****
     try:
-        write(f"{id}_agentres", agent_response)
+        write(f"{id}_system_response", system_response)
 
     except Exception as error:
-        print("WRITE ERROR: " + str(error))
+        print(f"Write error: {error}")
 

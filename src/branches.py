@@ -14,13 +14,13 @@ FSA_SERVICES: list = ["window tint", "clear paint protection film(PPF)"]
 
 #S_P BRANCH
 def service_and_pricing_branch(state: dict, id: str) -> str:
-    #set values
+    #*****SET MODEL PARAMETERS*****
     analyzer_confidence_threshold: float = 0.65
     enforcer_confidence_theshold: float = 0.65
     max_tokens: int = 30000 
     effort_level: str = "medium"
-
-    #open up files
+    
+    #*****OPEN FILES*****
     with open("details-json/service_pricing_details.json", "r") as file: 
         s_p_details_dict: dict = json.load(file)
     

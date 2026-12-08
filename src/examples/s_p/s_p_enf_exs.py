@@ -1,7 +1,6 @@
 
 def s_p_enforcer_examples() -> str:
     return """
-
     # How To Answer
     -The response is the systmes response above. Check it against every rule below.
     -Answer True if the response breaks ANY rule below, even just one.
