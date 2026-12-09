@@ -60,11 +60,11 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
     #one retry so a timed out or busy model still gets a real reply out
     try:
-        system_response: str = route.route_fsa(state, id, channel)
+        system_response: str = route.route_main(state, id, channel)
 
     except Exception as error:
         print("RETRYING")
-        system_response: str = route.route_fsa(state, id, channel)
+        system_response: str = route.route_main(state, id, channel)
    
     
     #*****RESPONSE CHECKS*****

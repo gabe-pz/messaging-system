@@ -1,4 +1,4 @@
-import src.examples.branches_fsa.s_p_exs as s_p_exs
+import src.examples.branches_fsa_exs.s_p_exs as s_p_exs
 
 #***********S_P GENERATOR SYS_PROMPT***********
 def s_p_generator_system_prompt() -> str: 

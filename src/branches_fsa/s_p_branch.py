@@ -2,10 +2,10 @@
 import includes.branch_and_route.age_functions as age_functions 
 
 #system prompts 
-import src.instructions.branches_fsa.s_p_system_prompts as s_p_system_prompts
+import src.instructions.branches_fsa_instructions.s_p_system_prompts as s_p_system_prompts
 
 #examples 
-import src.examples.branches_fsa.s_p_exs as s_p_exs
+import src.examples.branches_fsa_exs.s_p_exs as s_p_exs
 
 
 import json

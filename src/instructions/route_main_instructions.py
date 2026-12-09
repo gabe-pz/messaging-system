@@ -1,13 +1,13 @@
-import src.examples.router.main_route_exs as main_route_examples
+from src.examples.route_main_exs import route_main_exs
 
-def route_fsa_instructions() -> str: 
+def route_main_instructions() -> str: 
     return f"""" 
     # Instructions
     Which category does the customers current message belong to? read the message history first and interpret the current message in light of it (short replies like 'yes' or 'that one' continue the prior topic) 
     classify the current message, using the history for context.
 
     # Examples
-    {main_route_examples.main_route_exs()}
+    {route_main_exs()}
 
 """
 
@@ -18,4 +18,3 @@ def service_and_prices_instructions(fsa_services: list) -> str:
 
     - any vague request for a price or a start, like "how much", "can I get an estimate", "get started", or a booking request that names no service yet, like "can I book an appointment" or "can I get on the schedule"
 """
-
