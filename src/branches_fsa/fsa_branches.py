@@ -1,11 +1,12 @@
 #branch functions
 import includes.branch_and_route.age_functions as age_functions 
 
-#system prompts
-import src.instructions.system_prompts as branches_prompts
+#system prompts 
+import src.instructions.branches_fsa.s_p_system_prompts as s_p_system_prompts
 
-#analyzer and enforcer examples
-import src.examples.analyze_enf_exs as analyze_enf_exs
+#examples 
+import src.examples.branches_fsa.s_p_exs as s_p_exs
+
 
 import json
 
@@ -30,21 +31,24 @@ def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
     #******ANALYZE******
     analyzer_questions_list: list[dict] = []
     for service in fsa_services: 
-        analyzer_questions_list.append({"type" : "noul", "instructions" : f"Is the customers message asking about {service} in 'current_user_message'? \n\n {analyze_enf_exs.s_p_analyzer_examples(service)}"})
+        analyzer_questions_list.append({"type" : "noul", "instructions" : f"Is the customers message asking about {service} in 'current_user_message'? \n\n {s_p_exs.s_p_analyzer_examples(service)}"})
 
     s_p_analyze: list = age_functions.analyze(analyzer_questions_list, s_p_details_dict, analyzer_confidence_threshold, "s", state)
     
     #*******GENERATE******
-    s_p_generator_reply: str = age_functions.generator(state, s_p_analyze, branches_prompts.s_p_generator_system_prompt(), generator_max_tokens, generator_effort_level)
+    s_p_generator_reply: str = age_functions.generator(state, s_p_analyze, s_p_system_prompts.s_p_generator_system_prompt(), generator_max_tokens, generator_effort_level)
+
 
     #******ENFORCE****** 
-    enforce_question: dict = {"type": "noul", "instructions": f"Is the agents response currenty going against any of the rules defined here(first read all, then answer)\n {analyze_enf_exs.s_p_enforcer_examples()}"}
+    enforce_question: dict = {"type": "noul", "instructions": f"Is the agents response currenty going against any of the rules defined here(first read all, then answer)\n {s_p_exs.s_p_enforcer_examples()}"}
     s_p_enforce: bool = age_functions.enforcer(enforce_question, state, s_p_generator_reply, enforcer_confidence_theshold)
     
     #regen if need to
     if(s_p_enforce):
         print(f"REGENERATING REPLY!")
-        s_p_generator_reply = age_functions.regenerate(state, s_p_analyze, s_p_generator_reply, branches_prompts.s_p_regenerator_system_prompt(), regenerator_max_tokens, regenerator_effort_level)
+        s_p_generator_reply = age_functions.regenerate(state, s_p_analyze, s_p_generator_reply, s_p_system_prompts.s_p_regenerator_system_prompt(), regenerator_max_tokens, regenerator_effort_level)
     
     return s_p_generator_reply
+
+
 

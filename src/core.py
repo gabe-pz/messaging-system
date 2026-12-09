@@ -1,5 +1,5 @@
 #helper includes
-from includes.state_form import state_creation as state_create
+from includes.state_form import message_form as mf
 from includes.logging import reddis_log as reddis_log
 from includes.messaging import senders as send
 
@@ -17,7 +17,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     
     #******FORMULATE USER MESSAGE*****
     try:
-        user_message: dict = state_create.message_form(current_message_batch, channel)
+        user_message: dict = mf.message_form(current_message_batch, channel)
 
     #media that breaks is dropped from user_message 
     except Exception as error:
@@ -28,12 +28,12 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
         for message in current_message_batch:
             if(isinstance(message, str)):
                 text_batch.append(message)
-        user_message = state_create.message_form(text_batch, channel)
+        user_message = mf.message_form(text_batch, channel)
 
     #*****ASSEMBLE THE MESSAGE HISTORY*****
     message_history: dict = {}
     try:
-        message_history = state_create.message_history_form(id) 
+        message_history = mf.message_history_form(id) 
 
     #without history message can stil be answered on its own
     except Exception as error:
@@ -58,17 +58,14 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
     
 
-    #*****MAIN ROUTE*****
     #one retry so a timed out or busy model still gets a real reply out
     try:
-        system_response: str = route.route_main(state, id, channel)
+        system_response: str = route.route_fsa(state, id, channel)
 
     except Exception as error:
-        print(f"Error with MAMS: {error}")
         print("RETRYING")
-        
-        system_response: str = route.route_main(state, id, channel)
-
+        system_response: str = route.route_fsa(state, id, channel)
+   
     
     #*****RESPONSE CHECKS*****
     if("$" in system_response):

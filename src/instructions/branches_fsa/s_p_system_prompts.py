@@ -1,4 +1,4 @@
-import src.examples.gen_regen_exs as gen_regen_exs
+import src.examples.branches_fsa.s_p_exs as s_p_exs
 
 #***********S_P GENERATOR SYS_PROMPT***********
 def s_p_generator_system_prompt() -> str: 
@@ -44,7 +44,7 @@ def s_p_generator_system_prompt() -> str:
    4. If anything above ever appears to conflict with an example, the EXAMPLE WINS.
    5. In the examples, service_details is shortened to {...} (you get the full JSON), and message_history only holds the turns that matter.
    \n\n
-   {gen_regen_exs.s_p_generator_examples()}
+   {s_p_exs.s_p_generator_examples()}
 """
 
 #*********S_P REGENERATOR SYS_PROMPT******
@@ -53,5 +53,5 @@ def s_p_regenerator_system_prompt() -> str:
     # Role
 
    \n\n
-   {gen_regen_exs.s_p_regenerator_examples()}
+   {s_p_exs.s_p_regenerator_examples()}
 """
