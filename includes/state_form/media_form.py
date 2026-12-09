@@ -1,6 +1,5 @@
-from helpers.media_prep import prepare_media
-from helpers.media_process import process_media
-from helpers.log import read
+from includes.media.media_prep import prepare_media
+from includes.media.media_process import process_media
 
 #function to form  the media elements in state
 def media_element_form(attatchments: list, referrals: list, channel: str) -> list[dict]:
@@ -202,72 +201,3 @@ def media_element_form(attatchments: list, referrals: list, channel: str) -> lis
             })
 
         return media_elements
-
-
-#function that forms the message in the state
-def message_form(current_message_batch: list, channel: str) -> dict:
-    current_attatchments: list = []
-    current_referrals: list = []
-    current_text: list = []
-
-    #extract content from message batch
-    for message in current_message_batch:
-        if(isinstance(message, list) and message != []):
-            current_attatchments.append(message)
-        
-        elif(isinstance(message, str)):
-            current_text.append(message) 
-
-        elif(isinstance(message, dict) and message != {}):
-            current_referrals.append(message)
-
-    media: dict = {}
-    if(current_attatchments != [] or current_referrals != []):
-        media_elements: list[dict] = media_element_form(current_attatchments, current_referrals, channel)
-
-        for i, media_element in enumerate(media_elements):
-            media[f"media_element_{i}"] = media_element
-
-    text: str = "" 
-    if(current_text != []):
-        for txt in current_text:
-            text += f"{txt} "
-
-    message: dict = {
-            "user_media": media, 
-            "user_text": text
-    }
-
-    return message
-
-#function that forms the message history in state
-def message_history_form(id: str):
-    user_messages: list[str] = read(f"{id}_usermsg") 
-    agent_responses: list[str] = read(f"{id}_agentres") 
-
-    msg_hist: dict = {} 
-
-    if(len(user_messages) == len(agent_responses)):
-        for i in range(len(user_messages)):
-            msg_hist[f"user_message_{i}"] = user_messages[i]
-            msg_hist[f"agent_response_to_user_message_{i}"] = agent_responses[i]
-    else:
-        if(len(user_messages) > len(agent_responses)):
-           for i in range(len(user_messages)):
-               if(i < len(agent_responses)):
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-                    msg_hist[f"agent_response_to_user_message_{i}"] = agent_responses[i]
-               else:
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-        else: 
-           for i in range(len(agent_responses)):
-               if(i < len(user_messages)):
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-                    msg_hist[f"agent_response_to_user_message_{i}"] = agent_responses[i]
-
-               else:
-                    msg_hist[f"agent_response_to_user_message_{i}"] = agent_responses[i]
-
-
-    return msg_hist
-

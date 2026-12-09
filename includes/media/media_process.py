@@ -41,7 +41,7 @@ def process_media(data_url: str, media_type: str) -> str:
 
     body: dict = {"model": model_name, "messages": [message]}
 
-    headers: dict = {"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}
+    headers: dict = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
     try:
         http_response: requests.Response = requests.post(api_url, headers=headers, json=body, timeout=120)
