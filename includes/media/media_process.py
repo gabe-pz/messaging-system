@@ -1,13 +1,14 @@
 from dotenv import load_dotenv
+
+import src.instructions.processing_prompts.media_process_prompts as media_process_prompts
 import os, requests
 
-from src.prompts.media import media_analyze_prompts as maP
 
 load_dotenv() 
 
 #API init for model call
 api_url: str = "https://openrouter.ai/api/v1/chat/completions"
-api_key: str = os.environ["OPENROUTER_API_KEY"]
+api_key: str = os.getenv("OPENROUTER_API_KEY") or ""
 model_name: str = "z-ai/glm-5.3-flash" 
 
 #function to process media 
@@ -20,13 +21,13 @@ def process_media(data_url: str, media_type: str) -> str:
     prompt: str = ""
 
     if(media_type == "i"):
-        prompt = maP.image_analyze_prompt()
+        prompt = media_process_prompts.image_analyze_system_prompt()
 
         media_block: dict = {"type": "image_url", "image_url": media_info}
 
 
     elif(media_type == "v"):
-        prompt = maP.video_analyze_prompt()
+        prompt = media_process_prompts.video_analyze_system_prompt()
 
         media_block: dict = {"type": "video_url", "video_url": media_info}
 

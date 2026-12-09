@@ -1,5 +1,6 @@
 
 
+#**********S_P ANALYZER EXAMPLES**********
 def s_p_analyzer_examples(current_service: str) -> str:
     if(current_service == "window tint"):
         return r"""  
@@ -65,6 +66,8 @@ def s_p_analyzer_examples(current_service: str) -> str:
         state: {"current_user_message":{"user_media":{},"user_text":"What are all the services you offer?"},"message_history":{}}
         answer: True
         """
+
+#**********S_P ENFORCER EXAMPLES**********
 def s_p_enforcer_examples() -> str:
     return """
     # How To Answer

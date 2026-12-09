@@ -7,8 +7,6 @@ load_dotenv()
 IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
 MESSENGER_ACCESS_TOKEN = os.environ["MESSENGER_ACCESS_TOKEN"]
 
-#FUNCTIONS FOR USERNAMES
-
 def username_ig(ig_id: str) -> str:
     res = requests.get(
         f"https://graph.instagram.com/v25.0/{ig_id}",
@@ -42,7 +40,7 @@ def username_messenger(psid: str) -> str:
 
     return psid
 
-#grab username function
+#GRAB USERNAMES FOR CHANNEL 
 def username(id: str, channel: str) -> str:
     if(channel == "ig"):
         return username_ig(id)

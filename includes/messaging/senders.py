@@ -1,7 +1,6 @@
-import os
 from urllib.parse import quote
 
-import requests
+import requests, os
 
 BLOOIO_API_KEY = os.environ["BLOOIO_API_KEY"]
 IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
@@ -9,6 +8,7 @@ IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
 #getenv so the ig and blooio servers still start before the messenger page token is in .env
 MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
 
+#BASE SEND URLS
 BLOOIO_BASE_URL = "https://backend.blooio.com/v2/api"
 IG_SEND_URL = "https://graph.instagram.com/v25.0/me/messages"
 MESSENGER_SEND_URL = "https://graph.facebook.com/v25.0/me/messages"

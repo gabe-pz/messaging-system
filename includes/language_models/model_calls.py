@@ -5,7 +5,7 @@ import requests, os, json
 
 #API key
 load_dotenv() 
-OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY")
+OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY") or ""
 
 
 GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
