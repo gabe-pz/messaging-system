@@ -1,5 +1,6 @@
-import src.examples.s_p.s_p_gen_exs as s_p_gen_exs 
+import src.examples.gen_regen_exs as gen_regen_exs
 
+#***********S_P GENERATOR SYS_PROMPT***********
 def s_p_generator_system_prompt() -> str: 
     return f""" 
     # Role
@@ -33,6 +34,8 @@ def s_p_generator_system_prompt() -> str:
     5. Treat the ENTIRE history as context for every response. Read current_user_message in light of it, never on its own: a short follow up like "yes", "that one", or "how much for front" continues the service and vehicle already being discussed.
     6. Never ask for anything the customer already gave in message_history, like their vehicle, the service, or a shade or tier they picked, and respond to what they just sent, not to an earlier message the shop already answered.
 
+    # Rules 
+    ....
 
    # Examples
    1. The examples below are real responses from the shop owner.
@@ -41,5 +44,14 @@ def s_p_generator_system_prompt() -> str:
    4. If anything above ever appears to conflict with an example, the EXAMPLE WINS.
    5. In the examples, service_details is shortened to {...} (you get the full JSON), and message_history only holds the turns that matter.
    \n\n
-   {s_p_gen_exs.s_p_generator_examples()}
+   {gen_regen_exs.s_p_generator_examples()}
+"""
+
+#*********S_P REGENERATOR SYS_PROMPT******
+def s_p_regenerator_system_prompt() -> str: 
+    return f""" 
+    # Role
+
+   \n\n
+   {gen_regen_exs.s_p_regenerator_examples()}
 """

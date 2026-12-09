@@ -1,6 +1,6 @@
 #helper includes
-from includes.state_form.state_creation import message_form, message_history_form
-from includes.logging.reddis_log import write, write_bs, read_bs, has_id, RESTRICTED_KEY
+from includes.state_form import state_creation as state_create
+from includes.logging import reddis_log as reddis_log
 from includes.messaging import senders as send
 
 #standard imports 
@@ -17,7 +17,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     
     #******FORMULATE USER MESSAGE*****
     try:
-        user_message: dict = message_form(current_message_batch, channel)
+        user_message: dict = state_create.message_form(current_message_batch, channel)
 
     #media that breaks is dropped from user_message 
     except Exception as error:
@@ -28,12 +28,12 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
         for message in current_message_batch:
             if(isinstance(message, str)):
                 text_batch.append(message)
-        user_message = message_form(text_batch, channel)
+        user_message = state_create.message_form(text_batch, channel)
 
     #*****ASSEMBLE THE MESSAGE HISTORY*****
     message_history: dict = {}
     try:
-        message_history = message_history_form(id) 
+        message_history = state_create.message_history_form(id) 
 
     #without history message can stil be answered on its own
     except Exception as error:
@@ -42,7 +42,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
     #*****WRITE THE USER MESSAGE*****
     try:
-        write(f"{id}_user_msg", user_message)
+        reddis_log.reddis_write(f"{id}_user_msg", user_message)
 
     except Exception as error:
         print(f"Write error: {error}")
@@ -72,7 +72,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     
     #*****RESPONSE CHECKS*****
     if("$" in system_response):
-        write_bs(f"{id}_bstate", {"pricing_state": "SENT"}) 
+        reddis_log.reddis_write(f"{id}_bstate", {"pricing_state": "SENT"}) 
 
     
     #*****SEND RESPONSE*****
@@ -86,13 +86,14 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
         print(f"SYSTEM SENT: {system_response}")
         print()
+
     else:
         print("System response empty error")
    
 
     #*****WRITE SYSTEM RESPONSE*****
     try:
-        write(f"{id}_system_response", system_response)
+        reddis_log.reddis_write(f"{id}_system_response", system_response)
 
     except Exception as error:
         print(f"Write error: {error}")

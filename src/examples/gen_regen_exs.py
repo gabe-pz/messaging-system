@@ -1,5 +1,4 @@
 
-
 def s_p_generator_examples() -> str: 
     return """
     Ex 1:
@@ -196,3 +195,10 @@ def s_p_generator_examples() -> str:
     You trying to get on the books for one of these ?"
     REASON: They named the nano ceramic plus, so quote it and only pitch the tier above it, never the cheaper nano ceramic.
 """
+
+
+def s_p_regenerator_examples() -> str:
+    return f"""
+
+
+    """

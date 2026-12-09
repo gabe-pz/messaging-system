@@ -33,7 +33,7 @@ async def batch(id: str):
 @app.post("/blooio/webhook")
 async def blooio_hook(request: Request):
     #use await because the data from request does not come all at once, thus wait for it all to come and while still listing for more post
-    data: dict = await request.json()
+    data = await request.json()
 
     if(data.get("type") == "message.received"):
         #extract data from the POST
