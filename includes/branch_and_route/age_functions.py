@@ -1,8 +1,7 @@
 import includes.language_models.model_calls as model_call
 import requests, json 
 
-
-
+#main analyze function
 def analyze(questions: list[dict], details_dict: dict, confidence_threshold: float, branch: str, state: dict) -> list:
     #assemble questions 
     analyzer_questions: dict = {}
@@ -28,6 +27,7 @@ def analyze(questions: list[dict], details_dict: dict, confidence_threshold: flo
 
     return details
 
+#main generate function
 def generator(state: dict, detail_list: list, system_prompt: str, max_tokens: int, effort_level: str) -> str:
 
     #compact json with no extra spaces or escaped unicode
@@ -43,6 +43,7 @@ def generator(state: dict, detail_list: list, system_prompt: str, max_tokens: in
 
     return model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)
 
+#main enforce function
 def enforcer(enforcer_question: dict, state: dict, system_response: str, confidence_threshold) -> bool: 
     
     #assemble the question 
@@ -61,6 +62,7 @@ def enforcer(enforcer_question: dict, state: dict, system_response: str, confide
 
     return False
 
+#main regen function
 def regenerate(state: dict, detail_list: list, system_response: str, system_prompt: str, max_tokens: int, effort_level: str) -> str:
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))

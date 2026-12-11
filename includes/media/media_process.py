@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 
-import src.instructions.processing_prompts.media_process_prompts as media_process_prompts
+from src.instructions.processing_instructions import media_process_prompts
 import os, requests
 
 

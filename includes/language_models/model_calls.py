@@ -5,19 +5,20 @@ import requests, os, json
 
 #API key
 load_dotenv() 
-OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY") or ""
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 
 GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
 GENERATOR_MODEL: str = "z-ai/glm-5.3"
 
-ROUTER_MODEL: str = ""
-DECISIONS_URL: str = ""
+DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
+DECISIONS_MODEL: str = "typesafe/jev-latest"
+
 
 #call to decision model
 def decision_model_call(state: str, questions: dict) -> dict:
     headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    payload: dict = {"model": ROUTER_MODEL, "state": state, "questions": questions}
+    payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": questions}
 
     #send the request 
     response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)

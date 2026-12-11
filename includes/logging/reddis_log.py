@@ -1,7 +1,8 @@
-from upstash_redis import Redis
 from upstash_redis.client import Pipeline
+from upstash_redis import Redis
 
 from includes.logging.summarize import summarize
+
 import json
 
 redis_client: Redis = Redis.from_env() 

@@ -15,9 +15,11 @@ import json
 #S_P BRANCH
 def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
     #*****SET MODEL PARAMETERS*****
+    #confidence thresholds
     analyzer_confidence_threshold: float = 0.65
     enforcer_confidence_theshold: float = 0.65
-
+    
+    #gen and regen parameters
     generator_max_tokens: int = 30000 
     generator_effort_level: str = "medium"
     
@@ -43,11 +45,12 @@ def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
     enforce_question: dict = {"type": "noul", "instructions": f"Is the agents response currenty going against any of the rules defined here(first read all, then answer)\n {s_p_exs.s_p_enforcer_examples()}"}
     s_p_enforce: bool = age_functions.enforcer(enforce_question, state, s_p_generator_reply, enforcer_confidence_theshold)
     
-    #regen if need to
+    #******REGEN********
     if(s_p_enforce):
-        print(f"REGENERATING REPLY!")
+        print("REGENERATING REPLY!")
         s_p_generator_reply = age_functions.regenerate(state, s_p_analyze, s_p_generator_reply, s_p_system_prompts.s_p_regenerator_system_prompt(), regenerator_max_tokens, regenerator_effort_level)
-    
+
+    print("First try reply") 
     return s_p_generator_reply
 
 

@@ -1,8 +1,9 @@
-import requests, base64, io 
 from pillow_heif import register_heif_opener 
 from PIL import Image 
 
-#cal such that pillow knows what HEIC is 
+import requests, base64, io 
+
+#call such that pillow knows what HEIC is 
 register_heif_opener() 
 
 #function to convert image types to JPEG
