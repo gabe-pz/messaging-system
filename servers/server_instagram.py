@@ -1,9 +1,13 @@
+#fast api and dot env
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from dotenv import load_dotenv 
-from helpers import username as un
-import uvicorn, asyncio
+
+
+from includes.messaging import usernames as un
 from src.core import core
+
+import uvicorn, asyncio
 
 app = FastAPI()
 
@@ -52,7 +56,7 @@ async def ig_hook(request: Request) -> dict:
         return {"status": "ok"}
 
     #grab the event
-    event: dict = entry[0].get("messaging")[0] 
+    event = entry[0].get("messaging")[0] 
 
     #check if its an incoming message from a user 
     if("message" in event and "is_echo" not in event["message"]):

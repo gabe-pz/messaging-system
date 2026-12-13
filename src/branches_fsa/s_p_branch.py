@@ -10,8 +10,6 @@ import src.examples.branches_fsa_exs.s_p_exs as s_p_exs
 
 import json
 
-
-
 #S_P BRANCH
 def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
     #*****SET MODEL PARAMETERS*****
@@ -42,7 +40,7 @@ def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
 
 
     #******ENFORCE****** 
-    enforce_question: dict = {"type": "noul", "instructions": f"Is the agents response currenty going against any of the rules defined here(first read all, then answer)\n {s_p_exs.s_p_enforcer_examples()}"}
+    enforce_question: dict = {"type": "noul", "instructions": f"Is the systems response currenty going against any of the rules defined here(first read all, then answer)\n {s_p_exs.s_p_enforcer_examples()}"}
     s_p_enforce: bool = age_functions.enforcer(enforce_question, state, s_p_generator_reply, enforcer_confidence_theshold)
     
     #******REGEN********
@@ -52,6 +50,3 @@ def service_and_pricing_branch(state: dict, id: str, fsa_services: list) -> str:
 
     print("First try reply") 
     return s_p_generator_reply
-
-
-
