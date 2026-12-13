@@ -11,13 +11,10 @@ from json import load
 #main routing 
 from src import route
 
-
-#core function that handles formulates the state, runs state check, then routes and responds to message
-def core(current_message_batch: list, id: str, channel: str) -> None:
-    
+def state_create(message_batch: list, channel: str, id: str, shop_time: str) -> dict:
     #******FORMULATE USER MESSAGE*****
     try:
-        user_message: dict = mf.message_form(current_message_batch, channel)
+        user_message: dict = mf.message_form(message_batch, channel)
 
     #media that breaks is dropped from user_message 
     except Exception as error:
@@ -25,7 +22,7 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
         
         #create user message with only the text, such that still get response
         text_batch: list = []
-        for message in current_message_batch:
+        for message in message_batch:
             if(isinstance(message, str)):
                 text_batch.append(message)
         user_message = mf.message_form(text_batch, channel)
@@ -50,13 +47,15 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     
     #*****CREATE THE STATE*****
     #determine the shop time
-    shop_time: datetime = datetime.now(ZoneInfo("America/Chicago"))
+    shop_time: datetime = datetime.now(ZoneInfo(shop_time))
 
     current_date_time: str = shop_time.strftime("%A, %B %d, %Y at %I:%M %p")
-
-    state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}#formulate state
-
     
+    state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}
+    
+    return state
+
+def route_state(state: dict, id: str, channel: str) -> tuple:
 
     #one retry so a timed out or busy model still gets a real reply out
     try:
@@ -65,13 +64,17 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
     except Exception as error:
         print("RETRYING")
         system_response: str = route.route_main(state, id, channel)
-   
-    
-    #*****RESPONSE CHECKS*****
-    if("$" in system_response):
-        reddis_log.reddis_write(f"{id}_bstate", {"pricing_state": "SENT"}) 
 
-    
+    #*****WRITE SYSTEM RESPONSE*****
+    try:
+        reddis_log.reddis_write(f"{id}_system_response", system_response)
+
+    except Exception as error:
+        print(f"Write error: {error}")
+
+    return (system_response, "other info")
+
+def send_reply(system_response: str, id: str, channel: str) -> None:
     #*****SEND RESPONSE*****
     if(system_response != ""): 
         if(channel == "ig"):
@@ -86,12 +89,27 @@ def core(current_message_batch: list, id: str, channel: str) -> None:
 
     else:
         print("System response empty error")
+def log_reply(state: dict, system_response: str, channel:str, id: str, user_info: str, shop_info: str, log_platforms: list):
+    #log to platforms for particular user
+    pass
+
+
+#core function that handles formulates the state, runs state check, then routes and responds to message
+def core(current_message_batch: list, id: str, channel: str) -> None:
+    
+    #state
+    state: dict = state_create(current_message_batch, channel, id, "America/Chicago")
+    
+    #route state for system reply
+    system_reply: str = route_state(state, id, channel)[0]
+    
+    #send reply
+    send_reply(system_reply, id, channel)
+
+    #log reply(need to do)
+    #log_reply()
+
    
-
-    #*****WRITE SYSTEM RESPONSE*****
-    try:
-        reddis_log.reddis_write(f"{id}_system_response", system_response)
-
-    except Exception as error:
-        print(f"Write error: {error}")
+    
+   
 
