@@ -3,10 +3,6 @@ from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
 from dotenv import load_dotenv 
 
-
-from includes.messaging import usernames as un
-from src.core import core
-
 import uvicorn, asyncio
 
 app = FastAPI()
@@ -30,7 +26,6 @@ async def batch(id: str):
     del state_dict[id]
     del message_batch_dict[id]
 
-    print(f"INCOMING MESSAGE BATCH FROM on IG from: {un.username_ig(id)}")
     print(f"Message batch: {current_message_batch}")
     print()
 

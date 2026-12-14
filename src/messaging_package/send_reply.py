@@ -1,0 +1,17 @@
+from src.includes.messaging import senders as send
+
+def send_reply(system_response: str, id: str, channel: str) -> None:
+    #*****SEND RESPONSE*****
+    if(system_response != ""): 
+        if(channel == "ig"):
+            send.send_ig_message(id, system_response)
+        elif(channel == "blooio"):
+            send.send_blooio_message(id, system_response)
+        elif(channel == "messenger"):
+            send.send_messenger_message(id, system_response)
+
+        print(f"SYSTEM SENT: {system_response}")
+        print()
+
+    else:
+        print("System response empty error")

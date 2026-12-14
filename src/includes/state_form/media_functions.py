@@ -1,5 +1,5 @@
-from includes.media.media_prep import prepare_media
-from includes.media.media_process import process_media
+from src.includes.media.media_prep import prepare_media
+from src.includes.media.media_process import process_media
 
 def process_blooio_media(attatchments: list) -> list[dict]:
     

@@ -1,7 +1,6 @@
 from fastapi import FastAPI, Request
 from dotenv import load_dotenv 
 import uvicorn, asyncio
-from src.core import core
 
 app = FastAPI()
 

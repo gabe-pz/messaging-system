@@ -1,6 +1,6 @@
-from includes.media.media_prep import prepare_media
-from includes.media.media_process import process_media
-from includes.logging.reddis_log import reddis_read
+from src.includes.media.media_prep import prepare_media
+from src.includes.media.media_process import process_media
+from src.includes.logging.reddis_log import reddis_read
 
 
 from includes.state_form.media_form import media_element_form
