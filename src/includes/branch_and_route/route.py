@@ -3,8 +3,7 @@ import includes.language_models.model_calls as model_call
 import json, requests
 
 
-def route(route_criteria: dict, route_question: dict, state: dict, confidence_threshold: float) -> str:
- 
+def route(route_criteria: dict, route_question: dict, state: dict) -> tuple: 
     #create question and state
     questions: dict = {"route": route_question}
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":")) 
@@ -15,7 +14,5 @@ def route(route_criteria: dict, route_question: dict, state: dict, confidence_th
     category: str = route_answer["choice"]
     confidence: float = route_answer["confidence"]
 
-    if(confidence > confidence_threshold):
-        return category
 
-    return "g_t"
+    return (category, confidence)

@@ -4,8 +4,8 @@ import os, requests
 load_dotenv()
 
 #access tokens
-IG_ACCESS_TOKEN = os.environ["IG_ACCESS_TOKEN"]
-MESSENGER_ACCESS_TOKEN = os.environ["MESSENGER_ACCESS_TOKEN"]
+IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
+MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
 
 def username_ig(ig_id: str) -> str:
     res = requests.get(
