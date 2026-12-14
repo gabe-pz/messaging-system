@@ -1,10 +1,10 @@
+import os
+
+import requests
 from dotenv import load_dotenv
-
-from src.messaging_package.instructions.processing_instructions import media_process_prompts
-import os, requests
-
-
 load_dotenv() 
+
+from src.includes.media import media_process_instructions
 
 #API init for model call
 api_url: str = "https://openrouter.ai/api/v1/chat/completions"

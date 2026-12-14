@@ -1,5 +1,4 @@
 
-
 def summary_prompt() -> str: 
     return """
     Summarize this text conversation between the system for a car customization shop, and one customer, so the shop's systme can keep going without the full history.

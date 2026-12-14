@@ -1,9 +1,11 @@
 from upstash_redis import Redis
 from upstash_redis.client import Pipeline
 
-from src.messaging_package.instructions.processing_instructions.summarize_prompt import summary_prompt
 import includes.language_models.model_calls as mc
 import includes.logging.reddis_log as reddis_log
+
+from src.includes.logging.summarize.summarize_instructions import summary_prompt
+
 
 import json
 

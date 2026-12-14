@@ -1,7 +1,7 @@
 from upstash_redis.client import Pipeline
 from upstash_redis import Redis
 
-from includes.logging.summarize import summarize
+from src.includes.logging.summarize.summarize import summarize
 
 import json
 

@@ -1,11 +1,11 @@
-from src.messaging_package.examples.route_main_exs import route_main_exs
+from src.includes.route_instructions.route_examples import route_examples
 
 def route_main_instructions() -> str: 
     return f"""" 
     # Instructions
 
     # Examples
-    {route_main_exs()}
+    {route_examples()}
 
 """
 
