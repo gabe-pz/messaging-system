@@ -15,6 +15,7 @@ def router(state: dict, id: str, channel: str, fsa_services: list) -> str:
             "d" : "", 
             "n_i" : "",
             "b" : "", 
+            "g_t" : "", 
 
             #NON-FSA CODES
             "c_s" : "",

@@ -16,7 +16,7 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict:
         print(f"user_message_{id} formulation error: {error}")
         raise
 
-    return  user_message
+    return user_message
 
 
 def message_history_create(user_message: dict, id: str) -> dict:

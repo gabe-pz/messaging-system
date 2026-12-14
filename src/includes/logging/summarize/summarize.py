@@ -12,14 +12,14 @@ import json
 redis_client: Redis = Redis.from_env() 
 
 #PARAMETERS 
-max_tokens: int = 16000 
+max_tokens: int = 18000 
 effort_level: str = "medium"
 
 #summarize for message history length exceeding max lenght
 def summarize(id: str) -> None: 
     #******KEY SETUP******
-    user_key: str = f"{id}_user_msg"
-    system_key: str = f"{id}_system_response"
+    user_key: str = f"user_msg_{id}"
+    system_key: str = f"system_response_{id}"
     
 
     try:
@@ -51,9 +51,9 @@ def summarize(id: str) -> None:
         redis_client.delete(user_key)
 
         #*****Write summary*****
-        reddis_log.reddis_write("conversation_summary", summary)
+        reddis_log.reddis_write(f"conversation_summary_{id}", summary)
          
     #print error
     except Exception as error:
-        print(f"SUMMARY ERROR: {error}")
-
+        raise ValueError(f"SUMMARY ERROR: {error}")    
+        

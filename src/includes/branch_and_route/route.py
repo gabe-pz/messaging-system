@@ -18,4 +18,4 @@ def route(route_criteria: dict, route_question: dict, state: dict, confidence_th
     if(confidence > confidence_threshold):
         return category
 
-    return "not sure"
+    return "g_t"
