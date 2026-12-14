@@ -9,9 +9,8 @@ def send_reply(system_response: str, id: str, channel: str) -> None:
             send.send_blooio_message(id, system_response)
         elif(channel == "messenger"):
             send.send_messenger_message(id, system_response)
-
-        print(f"SYSTEM SENT: {system_response}")
-        print()
+        else: 
+            raise ValueError(f"channel {channel} not supported!")
 
     else:
-        print("System response empty error")
+        raise ValueError("system_response can not be empty")

@@ -43,8 +43,8 @@ def message_form(current_message_batch: list, channel: str) -> dict:
 
 #function that forms the message history in state
 def message_history_form(id: str):
-    user_messages: list[str] = reddis_read(f"{id}_usermsg") 
-    system_responses: list[str] = reddis_read(f"{id}_agentres") 
+    user_messages: list[str] = reddis_read(f"user_msg_{id}") 
+    system_responses: list[str] = reddis_read(f"system_res_{id}]") 
 
     msg_hist: dict = {} 
 
@@ -52,6 +52,7 @@ def message_history_form(id: str):
         for i in range(len(user_messages)):
             msg_hist[f"user_message_{i}"] = user_messages[i]
             msg_hist[f"system_response_to_user_message_{i}"] = system_responses[i]
+
     else:
         if(len(user_messages) > len(system_responses)):
            for i in range(len(user_messages)):
