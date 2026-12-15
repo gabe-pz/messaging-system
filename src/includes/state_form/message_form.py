@@ -1,6 +1,6 @@
 from src.includes.media.media_prep import prepare_media
 from src.includes.media.media_process import process_media
-from src.includes.logging.reddis_log import reddis_read_msg
+from src.includes.logging.reddis_log import read_value, reddis_read_msg
 
 
 from includes.state_form.media_form import media_element_form
@@ -42,34 +42,46 @@ def message_form(current_message_batch: list, channel: str) -> dict:
     return message
 
 #function that forms the message history in state
-def message_history_form(id: str):
-    user_messages: list[str] = reddis_read_msg(f"user_msg_{id}") 
-    system_responses: list[str] = reddis_read_msg(f"system_res_{id}]") 
+def message_history_form(id: str) -> dict | None:
+    conversation_summary: str | None = read_value(f"previous_conversation_summary_{id}")
+    user_messages: list[str] = reddis_read_msg(f"user_message_{id}") 
+    system_responses: list[str] = reddis_read_msg(f"system_response_{id}]") 
+    
 
-    msg_hist: dict = {} 
+    user_messages_len: int = len(user_messages)
+    system_responses_len: int = len(system_responses)
+    
+    conversation_history: dict = {}
 
-    if(len(user_messages) == len(system_responses)):
-        for i in range(len(user_messages)):
-            msg_hist[f"user_message_{i}"] = user_messages[i]
-            msg_hist[f"system_response_to_user_message_{i}"] = system_responses[i]
+    try: 
+        if(conversation_summary is not None):
 
-    else:
-        if(len(user_messages) > len(system_responses)):
-           for i in range(len(user_messages)):
-               if(i < len(system_responses)):
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-                    msg_hist[f"system_response_to_user_message_{i}"] = system_responses[i]
-               else:
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-        else: 
-           for i in range(len(system_responses)):
-               if(i < len(user_messages)):
-                    msg_hist[f"user_message_{i}"] = user_messages[i]
-                    msg_hist[f"system_response_to_user_message_{i}"] = system_responses[i]
+            conversation_history[f"previous_conversation_summary"] = conversation_summary
 
-               else:
-                    msg_hist[f"system_response_to_user_message_{i}"] = system_responses[i]
+            if(system_responses_len > user_messages_len):
+                for i in range(system_responses_len):
+                    conversation_history[f"user_message_{i}"] = user_messages[i]
+                    conversation_history[f"system_response_{i}"] = system_responses[i]
+            else:
+                for i in range(user_messages_len):
+                    conversation_history[f"user_message_{i}"] = user_messages[i]
+                    conversation_history[f"system_response_{i}"] = system_responses[i]
+        else:
+            if(system_responses_len > user_messages_len):
+                for i in range(system_responses_len):
+                    conversation_history[f"user_message_{i}"] = user_messages[i]
+                    conversation_history[f"system_response_{i}"] = system_responses[i]
+            else:
+                for i in range(user_messages_len):
+                    conversation_history[f"user_message_{i}"] = user_messages[i]
+                    conversation_history[f"system_response_{i}"] = system_responses[i]
 
 
-    return msg_hist
+        return conversation_history
+
+    except Exception as error: 
+        print(f"Error forming the message history: {error}")
+        raise
+
+
 
