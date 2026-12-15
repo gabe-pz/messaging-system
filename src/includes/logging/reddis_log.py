@@ -1,7 +1,7 @@
 from upstash_redis.client import Pipeline
 from upstash_redis import Redis
 
-from src.includes.logging.summarize.summarize import summarize
+from src.includes.logging.summarize.summarize_history import summarize
 
 import json
 
@@ -9,7 +9,7 @@ redis_client: Redis = Redis.from_env()
 
 
 #read function for message history
-def reddis_read(key: str) -> list:
+def reddis_read_msg(key: str) -> list:
     values_as_text: list[str] = redis_client.lrange(key, 0, -1)
     values: list = []
 
@@ -24,7 +24,7 @@ def reddis_read(key: str) -> list:
     return values
 
 #write for message history
-def reddis_write(key: str, value) -> None:
+def reddis_write_msg(key: str, value) -> None:
     max_entries: int = 10
 
     #summarize convo, if outside limits

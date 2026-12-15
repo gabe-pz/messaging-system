@@ -1,4 +1,4 @@
-from messaging import usernames as un
+from src.messaging_package.messaging.username import username
 
 from dotenv import load_dotenv
 import requests, os
@@ -11,7 +11,7 @@ def hil_send_textbelt(hil_reason: str, channel: str, id: str, message_url: str) 
     textbelt_api_base_url = "https://textbelt.com/text"
     hil_recpient_number = os.getenv("HIL_RECPIENT_NUMBER")
    
-    user_name: str = un.username(id, channel)
+    user_name: str = username(id, channel)
     hil_message: str = f"HIL on user: {user_name}\nChannel: {channel}\nReason: {hil_reason}\nMessage them here: {message_url}"
 
     data: dict = {
@@ -26,7 +26,7 @@ def hil_send_textbelt(hil_reason: str, channel: str, id: str, message_url: str) 
 def hil_send_discord(hil_reason: str, channel: str, id: str, message_url: str) -> None:
     #webhook for discord hils
     hil_webhook = os.getenv("HIL_CHANNEL_WEBHOOK", "").strip()
-    user_name: str = un.username(id, channel)
+    user_name: str = username(id, channel)
 
     text: str = f"**HIL on user**: {user_name}\n**Channel**: {channel}\n**Reason**: {hil_reason}\n**Message them here**: {message_url}"
 

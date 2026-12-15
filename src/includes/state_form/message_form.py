@@ -1,6 +1,6 @@
 from src.includes.media.media_prep import prepare_media
 from src.includes.media.media_process import process_media
-from src.includes.logging.reddis_log import reddis_read
+from src.includes.logging.reddis_log import reddis_read_msg
 
 
 from includes.state_form.media_form import media_element_form
@@ -43,8 +43,8 @@ def message_form(current_message_batch: list, channel: str) -> dict:
 
 #function that forms the message history in state
 def message_history_form(id: str):
-    user_messages: list[str] = reddis_read(f"user_msg_{id}") 
-    system_responses: list[str] = reddis_read(f"system_res_{id}]") 
+    user_messages: list[str] = reddis_read_msg(f"user_msg_{id}") 
+    system_responses: list[str] = reddis_read_msg(f"system_res_{id}]") 
 
     msg_hist: dict = {} 
 

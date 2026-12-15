@@ -1,4 +1,4 @@
-from src.includes.messaging import senders as send
+from src.messaging_package.messaging import senders as send
 
 def send_reply(system_response: str, id: str, channel: str) -> None:
     #*****SEND RESPONSE*****

@@ -8,7 +8,7 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 
 GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
-GENERATOR_MODEL: str = "z-ai/glm-5.3"
+GENERATOR_MODEL: str = "z-ai/glm-5.3-flash"
 
 DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
 DECISIONS_MODEL: str = "typesafe/jev-latest"

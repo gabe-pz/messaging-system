@@ -15,11 +15,10 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict:
 
     except Exception as error:
         print(f"user_message_{id} formulation error: {error}")
-
-        #trigger a paused_hil
+        raise
         
 
-    return  user_message
+    return user_message
 
 
 def message_history_create(user_message: dict, id: str) -> dict:
@@ -31,13 +30,15 @@ def message_history_create(user_message: dict, id: str) -> dict:
     #without history message can stil be answered on its own
     except Exception as error:
         print(f"Message history error: {error}")
+        raise
 
     #*****WRITE THE USER MESSAGE*****
     try:
-        reddis_log.reddis_write(f"{id}_user_msg", user_message)
+        reddis_log.reddis_write_msg(f"{id}_user_msg", user_message)
 
     except Exception as error:
         print(f"Write error: {error}")
+        raise
 
     return message_history
 
@@ -47,10 +48,8 @@ def state_create(message_batch: list, channel: str, id: str, shop_info: dict) ->
 
     if(shop_name is None):
         raise ValueError("ERROR: shop_name can not be none, fill it in or check spelling") 
-        return {}
     if(shop_time_zone is None):
         raise ValueError("ERROR: shop_time_zone can not be none, fill it in or check spelling")
-        return {}
 
 
     #create shop time 
@@ -59,7 +58,7 @@ def state_create(message_batch: list, channel: str, id: str, shop_info: dict) ->
 
     #create state
     user_message: dict = user_message_create(message_batch, channel, id)
-    message_history: dict =  message_history_create(user)
+    message_history: dict =  message_history_create(user_message, id)
     state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}
     
     return state

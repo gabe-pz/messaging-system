@@ -60,7 +60,7 @@ def general_text_noul_question() -> str:
 
 #*****NON-FSA PROMPTS*****
 def custom_services_noul_question(shop_info: dict) -> str: 
-    shop_custom_services = shop_info.get("customer_services")
+    shop_custom_services = shop_info.get("custom_services")
     if(shop_custom_services is None):
         raise ValueError("ERROR, MUST INCLUDE CUSTOM SERVICES")
 
