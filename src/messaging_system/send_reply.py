@@ -1,5 +1,5 @@
-from src.includes.logging.reddis_log import delete_value
-from src.messaging_package.messaging import senders 
+from messaging_system._includes.log_tools.reddis_log import delete_value
+from messaging_system.messaging import senders 
 
 def send_reply(system_response: str, id: str, channel: str) -> None:
 

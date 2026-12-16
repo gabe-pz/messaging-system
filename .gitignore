@@ -1,5 +1,10 @@
 .venv/
 .env
 
+*.egg-info/
+build/
+dist/
+test_env/
 __pycache__/
+
 .DS_Store

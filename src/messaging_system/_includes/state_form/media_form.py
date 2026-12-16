@@ -1,4 +1,4 @@
-from src.includes.state_form import media_functions 
+from messaging_system._includes.state_form import media_functions 
 
 #function to form  the media elements in state
 def media_element_form(attatchments: list, referrals: list, channel: str) -> list[dict]:  

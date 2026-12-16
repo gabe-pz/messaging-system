@@ -1,5 +1,5 @@
-from src.messaging_package.spam_check.spam_check_instructions import spam_checker_instructions, is_spam_noul_question
-from src.includes.language_models.model_calls import decision_model_call
+from messaging_system.spam_check.spam_check_instructions import spam_checker_instructions, is_spam_noul_question
+from messaging_system._includes.language_models.model_calls import decision_model_call
  
 
 def spam_checker(user_text: str) -> bool:

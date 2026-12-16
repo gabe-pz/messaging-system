@@ -1,6 +1,6 @@
 #helper includes
-from src.includes.state_form import message_form 
-from src.includes.logging import reddis_log 
+from messaging_system._includes.state_form import message_form 
+from messaging_system._includes.log_tools import reddis_log 
 
 #standard imports 
 from datetime import datetime

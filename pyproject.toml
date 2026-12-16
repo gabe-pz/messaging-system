@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "messaging_system"
+version = "0.1.1"
+description = "a set of functions meant for use in a messaging system"
+readme = "README.md"
+authors = [{name = "Gabe", email = "gperez58857@gmail.com"}]
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["fastapi", "requests", "uvicorn", "python-dotenv", "upstash-redis", "pillow_heif", "Pillow"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

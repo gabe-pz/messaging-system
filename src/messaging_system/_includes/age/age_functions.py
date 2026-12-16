@@ -1,4 +1,4 @@
-import includes.language_models.model_calls as model_call
+import messaging_system._includes.language_models.model_calls as model_call
 import requests, json 
 
 #main analyze function

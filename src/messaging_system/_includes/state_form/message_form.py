@@ -1,9 +1,9 @@
-from src.includes.media.media_prep import prepare_media
-from src.includes.media.media_process import process_media
-from src.includes.logging.reddis_log import read_value, reddis_read_msg
+from messaging_system._includes.media.media_prep import prepare_media
+from messaging_system._includes.media.media_process import process_media
+from messaging_system._includes.log_tools.reddis_log import read_value, reddis_read_msg
 
 
-from includes.state_form.media_form import media_element_form
+from messaging_system._includes.state_form.media_form import media_element_form
 
 #function that forms the message in the state
 def message_form(current_message_batch: list, channel: str) -> dict:

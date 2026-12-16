@@ -1,11 +1,11 @@
 
-from src.includes.logging.summarize.summarize_instructions import summary_prompt
-from src.includes.state_form.message_form import message_history_form
+from messaging_system._includes.log_tools.summarize.summarize_instructions import summary_prompt
+from messaging_system._includes.state_form.message_form import message_history_form
 
 from upstash_redis import Redis
 
-import includes.language_models.model_calls as mc
-import includes.logging.reddis_log as reddis_log
+import messaging_system._includes.language_models.model_calls as mc
+import messaging_system._includes.log_tools.reddis_log as reddis_log
 import json
 
 redis_client: Redis = Redis.from_env() 

@@ -1,4 +1,4 @@
-from src.messaging_package.messaging.username import username
+from messaging_system.messaging.username import username
 
 from dotenv import load_dotenv
 import requests, os

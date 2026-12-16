@@ -1,4 +1,4 @@
-from src.includes.logging.summarize.summarize_history import summarize
+from messaging_system._includes.log_tools.summarize.summarize_history import summarize
 
 from upstash_redis import Redis
 import json
