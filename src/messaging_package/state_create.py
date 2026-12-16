@@ -35,5 +35,8 @@ def state_create(message_batch: list, channel: str, id: str, shop_info: dict) ->
     message_history: dict | None =  message_form.message_history_form(id)
     user_message: dict | None = user_message_create(message_batch, channel, id)
     state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}
+
+    #write the state as pending
+    reddis_log.write_value(f"pending_state_{id}", state)
     
     return state

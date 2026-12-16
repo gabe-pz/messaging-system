@@ -32,15 +32,11 @@ def reddis_write_msg(key: str, value) -> None:
     redis_client.rpush(key, value_as_text) 
 
 #read genric value 
-def read_value(key: str) -> str | None:
+def read_value(key: str):
 
     try:
         value = redis_client.get(key)
-
-        if(isinstance(value, str)):
-            return value
-        else: 
-            return None
+        return value
 
     except Exception as error:
         print(f"Error {error} with reading value for key {key}")
@@ -53,6 +49,15 @@ def write_value(key: str, value) -> None:
     try:
         result = redis_client.set(key, write_val) 
     except Exception as error: 
+        print(f"Write value {value} for key {key} Error: {error}")
+        raise
+
+def delete_value(key: str) -> None:
+
+    try:
+        redis_client.delete(key)
+    except Exception as error: 
+        print(f"Deleting key {key} error: {error}")
         raise
 
 

@@ -1,0 +1,17 @@
+from src.includes.logging.reddis_log import delete_value
+from src.messaging_package.messaging import senders 
+
+def send_reply(system_response: str, id: str, channel: str) -> None:
+
+    #delete pending state
+    delete_value(f"pending_state{id}")
+
+    if(channel == "ig"):
+        senders.send_ig_message(id, system_response)
+    elif(channel == "blooio"):
+        senders.send_blooio_message(id, system_response)
+    elif(channel == "messenger"):
+        senders.send_messenger_message(id, system_response)
+    else: 
+        raise ValueError(f"channel {channel} not supported!")
+
