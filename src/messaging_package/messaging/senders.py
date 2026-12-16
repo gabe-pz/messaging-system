@@ -1,6 +1,5 @@
 from urllib.parse import quote
-
-import requests, os
+import requests, os, time
 
 BLOOIO_API_KEY = os.getenv("BLOOIO_API_KEY")
 IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
@@ -62,4 +61,24 @@ def send_blooio_message(recipient: str, text: str) -> bool:
         print(f"[BLOOIO] send to {recipient} errored: {e}")
         return False
 
+#*****TYPING FUNCTIONS*****
+def typing_effect(channel: str, recipient: str) -> None: 
+    if(channel == "blooio"):
+        typing_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe='')}/typing"
+        headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}"}
+    elif(channel == "ig"):
+        headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}", "Content-Type": "application/json"}
+        payload: dict = {"recipient": {"id": recipient}, "sender_action": "typing_on"}
+    elif(channel == "messenger"):
+        headers: dict[str, str] = {"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}", "Content-Type": "application/json"}
+        payload: dict = {"recipient": {"id": recipient}, "sender_action": "typing_on"}
+    else: 
+        raise ValueError(f"Channel {channel} not supported for typing effects")
+    
+    #effects
+    time.sleep(5)
+    requests.post(typing_url, headers=headers, timeout=10)
+    
+    time.sleep(7)
+    requests.delete(typing_url, headers=headers, timeout=10)
 
