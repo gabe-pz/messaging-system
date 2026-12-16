@@ -14,11 +14,31 @@ DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
 DECISIONS_MODEL: str = "typesafe/jev-latest"
 
 
+def return_data(result: dict) -> tuple:
+    choices: dict = result["choices"][0]
+    messages: dict = choices["message"]
+
+    #output results 
+    llm_reply: str = messages["content"]
+    llm_reasoning: str = messages.get("reasoning", "")
+    finish_reason: str = choices["finish_reason"]
+    
+    #usage results
+    usage: dict = result["usage"]
+
+    cost: float = usage.get("cost", "")
+    prompt_tokens: int = usage["prompt_tokens"]
+    cached_tokens: int = usage.get("prompt_tokens_details", {}).get("cached_tokens", 0)
+
+    return (llm_reply, llm_reasoning, finish_reason, cost, prompt_tokens, cached_tokens)
+
+
 
 #call to decision model
-def decision_model_call(state: str, questions: dict) -> dict:
+def decision_model_call(state: str, decision_question: dict) -> dict:
+
     headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": questions}
+    payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": decision_question}
 
     #send the request 
     response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
@@ -35,7 +55,7 @@ def decision_model_call(state: str, questions: dict) -> dict:
         raise
 
 #call to llm
-def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> str:
+def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> tuple:
     #system prompt
     system_block: dict = {"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}
     system_message: dict = {"role": "system", "content": [system_block]}
@@ -51,15 +71,13 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
 
     #send request
     response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-
+    
     try: 
-        response.raise_for_status()
-
-        #grab reply
+        response.raise_for_status() 
         result: dict = response.json()
-        llm_reply: str = result["choices"][0]["message"]["content"]
-
-        return llm_reply
+        tuple_data: tuple = return_data(result)
+    
+        return tuple_data
     
     except requests.exceptions.HTTPError as error:
         print(f"Ran into HTTP error: {error}")
@@ -71,13 +89,12 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
         try:
             response.raise_for_status()
 
-            #grab reply
             result: dict = response.json()
-            llm_reply: str = result["choices"][0]["message"]["content"]
+            tuple_data: tuple = return_data(result)
 
-            return llm_reply
+            return tuple_data
         except requests.exceptions.HTTPError as error: 
             print(f"Ran into HTTP error: {error}")
             print("Fallback failed, critical error")
-            return "CRITICAL_ERROR!!"
+            return ("CRITICAL_ERROR!", "", "", 0, 0, 0)
 

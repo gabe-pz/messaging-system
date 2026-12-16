@@ -4,7 +4,7 @@ from src.messaging_package.messaging import senders
 def send_reply(system_response: str, id: str, channel: str) -> None:
 
     #delete pending state
-    delete_value(f"pending_state{id}")
+    delete_value(f"pending_state_{id}")
 
     if(channel == "ig"):
         senders.send_ig_message(id, system_response)

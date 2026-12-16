@@ -32,18 +32,26 @@ def analyze(questions: list[dict], details_dict: dict, confidence_threshold: flo
     return details
 
 #main generate function
-def generator(state: dict, system_prompt: str, max_tokens: int, effort_level: str, details: str = "") -> str:
+def generator(state: dict, system_prompt: str, max_tokens: int, effort_level: str, details: str = "", system_response: str = "") -> tuple:
+    """
+    Return is: 
+        (llm_reply, llm_reasoning, finish_reason, cost, prompt_tokens, cached_tokens)
+    """
     #compact json with no extra spaces or escaped unicode
     state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
 
-    #assemble the details
-    if(details != ""):
-        #create the text to pass
+    if(details != "" and system_response != ""):
+        user_msg: str = f"DETAILS:\n{details}\n\n\nSTATE:\n{state_as_text}\n\n\nRESPONSE_THAT_WAS_FLAGGED:\n{system_response}"
+    elif(details != ""):
         user_msg: str = f"DETAILS:\n{details}\n\n\nSTATE:\n{state_as_text}"
+    elif(system_response != ""):
+        user_msg: str = f"STATE:\n{state_as_text}\n\n\nRESPONSE_THAT_WAS_FLAGGED:\n{system_response}"
     else:
         user_msg: str = f"STATE:\n{state_as_text}"
 
-    return model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)
+    model_reply_data: tuple = model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)
+
+    return model_reply_data
 
 #main enforce function
 def enforcer(enforcer_question: dict, state: dict, system_response: str, confidence_threshold: float) -> bool: 
@@ -64,16 +72,4 @@ def enforcer(enforcer_question: dict, state: dict, system_response: str, confide
 
     return False
 
-#main regen function
-def regenerate(state: dict, system_response: str, system_prompt: str, max_tokens: int, effort_level: str, details: str = "") -> str:
-    #compact json with no extra spaces or escaped unicode
-    state_as_text: str = json.dumps(state, ensure_ascii=False, separators=(",", ":"))
-    
-    if(details != ""):
-        #create the text to pass
-        user_msg: str = f"DETAILS:\n{details}\n\n\nSTATE:\n{state_as_text}\n\n\nRESPONSE_THAT_WAS_FLAGGED:\n{system_response}"
-    else:
-        #create the text to pass
-        user_msg: str = f"STATE:\n{state_as_text}\n\n\nRESPONSE_THAT_WAS_FLAGGED:\n{system_response}"
 
-    return model_call.llm_call(system_prompt, user_msg, max_tokens, effort_level)
