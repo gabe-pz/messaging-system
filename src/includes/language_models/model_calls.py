@@ -6,12 +6,13 @@ import requests, os, json
 load_dotenv() 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-
 GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
 GENERATOR_MODEL: str = "z-ai/glm-5.3-flash"
+GENERATOR_MODEL_FALLBACK: str = "deepseek/deepseek-v4.1-flash-1214"
 
 DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
 DECISIONS_MODEL: str = "typesafe/jev-latest"
+
 
 
 #call to decision model
@@ -21,11 +22,17 @@ def decision_model_call(state: str, questions: dict) -> dict:
 
     #send the request 
     response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
-    response.raise_for_status()
+    
+    #error checking
+    try:
+        response.raise_for_status() 
+        result: dict = response.json()
 
-    result: dict = response.json()
+        return result
 
-    return result
+    except requests.exceptions.HTTPError as error:
+        print(f"Ran into HTTP error: {error}")
+        raise
 
 #call to llm
 def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> str:
@@ -44,11 +51,33 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
 
     #send request
     response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-    response.raise_for_status()
 
-    #grab reply
-    result: dict = response.json()
-    llm_reply: str = result["choices"][0]["message"]["content"]
+    try: 
+        response.raise_for_status()
 
-    return llm_reply
+        #grab reply
+        result: dict = response.json()
+        llm_reply: str = result["choices"][0]["message"]["content"]
+
+        return llm_reply
+    
+    except requests.exceptions.HTTPError as error:
+        print(f"Ran into HTTP error: {error}")
+        print("Trying fallback model")
+        
+        payload["model"] = GENERATOR_MODEL_FALLBACK
+        response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
+        
+        try:
+            response.raise_for_status()
+
+            #grab reply
+            result: dict = response.json()
+            llm_reply: str = result["choices"][0]["message"]["content"]
+
+            return llm_reply
+        except requests.exceptions.HTTPError as error: 
+            print(f"Ran into HTTP error: {error}")
+            print("Fallback failed, critical error")
+            return "CRITICAL_ERROR!!"
 
