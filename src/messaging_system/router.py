@@ -4,7 +4,7 @@ import json
 def router(state: dict, id: str, channel: str, route_criteria_questions: dict, route_instructions: str) -> tuple: 
      
     #*****ROUTE CRITERIA & QUESTION*****
-    route_criteria:dict = {
+    route_criteria: dict = {
             #FSA CODES
             "s_p" : route_criteria_questions["s_p"],
             "b_o" : route_criteria_questions["b_o"],

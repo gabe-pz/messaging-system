@@ -11,10 +11,10 @@ GENERATOR_MODEL: str = "deepseek/deepseek-v4.1-flash-latest"
 GENERATOR_MODEL_FALLBACK: str = "z-ai/glm-5.3-flash"
 
 DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
-DECISIONS_MODEL: str = "typesafe/jev-1.14"
+DECISIONS_MODEL: str = "typesafe/jev-1.16.0"
 
 
-def return_data(result: dict) -> tuple:
+def return_data(result: dict) -> tuple[str, str, str, float, int, int]:
     choices: dict = result["choices"][0]
     messages: dict = choices["message"]
 
@@ -38,7 +38,7 @@ def return_data(result: dict) -> tuple:
 def decision_model_call(state: str, questions: dict) -> dict:
     """ 
     state is what give the decision model to use to decide on
-    questions is the type, instructions, criteria, dict corresponding to the questions key in the request to model
+    questions is a dict, with key(s) codes for each question asking, and value of for the keys, is type, instructions, and criteria(optional)
     """ 
     headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
     payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": questions}
@@ -58,7 +58,7 @@ def decision_model_call(state: str, questions: dict) -> dict:
         raise
 
 #call to llm
-def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> tuple:
+def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> tuple[str, str, str, float, int, int]:
     #system prompt
     system_block: dict = {"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}
     system_message: dict = {"role": "system", "content": [system_block]}
@@ -99,4 +99,4 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
         except requests.exceptions.HTTPError as error: 
             print(f"Ran into HTTP error: {error}")
             print("Fallback failed, critical error")
-            return ("CRITICAL_ERROR!", "", "", 0, 0, 0)
+            return ("CRITICAL_ERROR!", "", "", 0.0, 0, 0)
