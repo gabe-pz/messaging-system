@@ -23,12 +23,9 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict | No
         
 
 
-def state_create(message_batch: list, channel: str, id: str, shop_info: dict) -> dict:
-    shop_name = shop_info["shop_name"]
-    shop_time_zone = shop_info["shop_time_zone"]
-
+def state_create(message_batch: list, channel: str, id: str, shop_tz: str) -> dict:
     #create shop time 
-    shop_time: datetime = datetime.now(ZoneInfo(shop_time_zone)) 
+    shop_time: datetime = datetime.now(ZoneInfo(shop_tz)) 
     current_date_time: str = shop_time.strftime("%A, %B %d, %Y at %I:%M %p")    
 
     #create state

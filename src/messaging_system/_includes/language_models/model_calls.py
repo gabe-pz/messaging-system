@@ -7,11 +7,11 @@ load_dotenv()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
 GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
-GENERATOR_MODEL: str = "z-ai/glm-5.3-flash"
-GENERATOR_MODEL_FALLBACK: str = "deepseek/deepseek-v4.1-flash-1214"
+GENERATOR_MODEL: str = "deepseek/deepseek-v4.1-flash-latest"
+GENERATOR_MODEL_FALLBACK: str = "z-ai/glm-5.3-flash"
 
 DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
-DECISIONS_MODEL: str = "typesafe/jev-latest"
+DECISIONS_MODEL: str = "typesafe/jev-1.14"
 
 
 def return_data(result: dict) -> tuple:

@@ -50,13 +50,15 @@ def generator(state: str, system_prompt: str, max_tokens: int, effort_level: str
     return model_reply_data
 
 #main enforce function
-def enforcer(enforcer_instructions: str, enforcer_criteria: dict, state: str, system_response: str, confidence_threshold: float) -> bool: 
-     
+def enforcer(enforcer_instructions: str, enforcer_criteria: dict, state: str, what_to_analyze: str, confidence_threshold: float) -> bool: 
+    """
+    For some state and what to analyze about the state, a DM determines if the part of the state is in_violation of anything given by the instructions and criteria
+    """
     enforcer_question: dict = {"type" : "noul", "instructions" : enforcer_instructions, "criteria" : enforcer_criteria}    
     noul_question: dict = {"is_violation" : enforcer_question} 
 
     #assemble the state
-    enforce_state: str = f"STATE:\n{state}\n\n\nWHAT TO ANALYZE:\n{system_response}"
+    enforce_state: str = f"STATE:\n{state}\n\n\nWHAT TO ANALYZE:\n{what_to_analyze}"
     
     #prepare question to send
     enforcer_result = model_call.decision_model_call(enforce_state, noul_question)
