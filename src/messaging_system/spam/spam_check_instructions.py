@@ -1,12 +1,27 @@
 
 
-def is_spam_noul_question() -> str: 
-    return """
+def criteria_for_spam(val: bool) -> str: 
+    
+    if(val):
+        return """
 
-    For the given user_text alone, is this message spam? 
-    Spam in the sense of someone tr
+        Below is the criteria for a message belonging to spam 
 
-"""
+        # Criteria:
+        - Anything that is trying to explicity sell a product
+        """
+    else: 
+        return """
+
+        Below is the criteria for a message NOT belonging to spam 
+
+        # Criteria:
+        - A message trying to collab with the business for something
+        """
+
 def spam_checker_instructions() -> str: 
+
     return """
-"""
+
+
+    """

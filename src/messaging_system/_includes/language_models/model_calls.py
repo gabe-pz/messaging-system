@@ -35,10 +35,13 @@ def return_data(result: dict) -> tuple:
 
 
 #call to decision model
-def decision_model_call(state: str, decision_question: dict) -> dict:
-
+def decision_model_call(state: str, questions: dict) -> dict:
+    """ 
+    state is what give the decision model to use to decide on
+    questions is the type, instructions, criteria, dict corresponding to the questions key in the request to model
+    """ 
     headers: dict = {"Authorization": f"Bearer {OPENROUTER_API_KEY}", "Content-Type": "application/json"}
-    payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": decision_question}
+    payload: dict = {"model": DECISIONS_MODEL, "state": state, "questions": questions}
 
     #send the request 
     response = requests.post(DECISIONS_URL, headers=headers, json=payload, timeout=10)
@@ -97,4 +100,3 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
             print(f"Ran into HTTP error: {error}")
             print("Fallback failed, critical error")
             return ("CRITICAL_ERROR!", "", "", 0, 0, 0)
-
