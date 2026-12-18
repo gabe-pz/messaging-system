@@ -22,7 +22,8 @@ def summarize(id: str) -> None:
     #*****SUMMARIZE CONVERSATION*****
     conversation_history_as_text: str = json.dumps(conversation_history)
     summary_message: str = f"CURRENT CONVERSATION TO SUMMARIZE:\n{conversation_history_as_text}"
-    current_convo_summary: str = mc.llm_call(summary_prompt(), summary_message, max_tokens, effort_level)
+    current_convo_results: tuple = mc.llm_call(summary_prompt(), summary_message, max_tokens, effort_level)
+    current_convo_summary: str = current_convo_results[0]
 
     #*****WRITE THE SUMMARY****** 
     reddis_log.write_value(conversation_summary_key, current_convo_summary)        
