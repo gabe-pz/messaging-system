@@ -59,8 +59,8 @@ def send_blooio_message(recipient: str, msg: str) -> None:
         print(f"HTTP ERROR FOR BLOOIO SEND OF: {error}")
         raise
 
-#general sender function
-def send_website(recipient: str, msg: str) -> None:
+#sender function to send messages to dev testing website
+def send_test_site(recipient: str, msg: str) -> None:
     site_send_url: str = f"{SITE_BASE_URL}/chats/messages"
     headers: dict[str, str] = {"Authorization" : f"Bearer {SITE_SEND_KEY}", "Content-Type": "application/json"}
     payload: dict[str, str] = {"recipient": recipient, "text": msg}

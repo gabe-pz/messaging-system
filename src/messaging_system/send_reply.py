@@ -12,8 +12,8 @@ def send_reply(system_response: str, id: str, channel: str) -> None:
         senders.send_blooio_message(id, system_response)
     elif(channel == "messenger"):
         senders.send_meta_message(id, system_response, "messenger")
-    elif(channel == "testing_site"):
-        senders.send_website(id, system_response)
+    elif(channel == "test_site"):
+        senders.send_test_site(id, system_response)
 
     else: 
         print(f"ERROR: channel {channel} not currently supported!")

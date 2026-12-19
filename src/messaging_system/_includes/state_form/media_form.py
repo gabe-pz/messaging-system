@@ -2,7 +2,7 @@ from messaging_system._includes.state_form import media_functions
 
 #function to form  the media elements in state
 def media_element_form(attatchments: list, referrals: list, channel: str) -> list[dict]:  
-    if(channel == "blooio" or channel == "testing_site"):
+    if(channel == "blooio" or channel == "test_site"):
         media_elements: list[dict] = media_functions.process_general_media(attatchments)
         return media_elements 
     elif(channel == "ig"):
