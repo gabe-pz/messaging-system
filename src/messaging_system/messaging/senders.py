@@ -1,20 +1,16 @@
 from urllib.parse import quote
 import requests, os, time
 
-BLOOIO_API_KEY = os.getenv("BLOOIO_API_KEY")
-IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
-MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
-SITE_SEND_KEY = os.getenv("SITE_SEND_KEY")
-
-#BASE SEND URLS
-BLOOIO_BASE_URL = "https://backend.blooio.com/v2/api"
-SITE_BASE_URL = "https://system-testing-site.vercel.app/api/webhook"
-IG_SEND_URL = "https://graph.instagram.com/v25.0/me/messages"
-MESSENGER_SEND_URL = "https://graph.facebook.com/v25.0/me/messages"
 
 #sender function for instagram
-def send_meta_message(recipient_id: str, msg: str, channel: str) -> None:
-    
+def send_meta_message(recipient_id: str, msg: str, channel: str) -> None:    
+    #grab urls and tokens
+    IG_SEND_URL: str = os.getenv("IG_SEND_URL")or ""
+    MESSENGER_SEND_URL: str = os.getenv("MESSENGER_SEND_URL") or "" 
+    IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
+    MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
+
+    #route POST for channel
     if(channel == "ig"):
         #prepare request
         headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}", "Content-Type": "application/json"}
@@ -44,7 +40,10 @@ def send_meta_message(recipient_id: str, msg: str, channel: str) -> None:
         raise
 
 #sender function for blooio
-def send_blooio_message(recipient: str, msg: str) -> None:
+def send_blooio_message(recipient: str, msg: str) -> None: 
+    #base url and token
+    BLOOIO_BASE_URL: str = os.getenv("BLOOIO_BASE_URL") or ""
+    BLOOIO_API_KEY = os.getenv("BLOOIO_API_KEY")
 
     blooio_send_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe="")}/messages"
     headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}", "Content-Type": "application/json"}
@@ -61,6 +60,10 @@ def send_blooio_message(recipient: str, msg: str) -> None:
 
 #sender function to send messages to dev testing website
 def send_test_site(recipient: str, msg: str) -> None:
+    #url and key
+    SITE_BASE_URL = os.getenv("SITE_BASE_URL")
+    SITE_SEND_KEY = os.getenv("SITE_SEND_KEY")
+
     site_send_url: str = f"{SITE_BASE_URL}/chats/messages"
     headers: dict[str, str] = {"Authorization" : f"Bearer {SITE_SEND_KEY}", "Content-Type": "application/json"}
     payload: dict[str, str] = {"recipient": recipient, "text": msg}
@@ -79,6 +82,15 @@ def typing_effect(channel: str, recipient: str) -> None:
     """
     A function to simulate typing effects, meant to be called on the particular thread for the user message_batch already processing
     """
+
+    IG_SEND_URL: str = os.getenv("IG_SEND_URL")or ""
+    MESSENGER_SEND_URL: str = os.getenv("MESSENGER_SEND_URL") or "" 
+    IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
+    MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
+
+    BLOOIO_BASE_URL: str = os.getenv("BLOOIO_BASE_URL") or ""
+    BLOOIO_API_KEY = os.getenv("BLOOIO_API_KEY")
+
     if(channel == "blooio"):
         typing_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe='')}/typing"
         headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}"}
