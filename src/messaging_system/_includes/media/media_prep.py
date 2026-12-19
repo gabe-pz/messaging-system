@@ -21,14 +21,18 @@ def convert_to_jpeg(image_bytes: bytes) -> bytes:
 #prepare media for pass to model
 def prepare_media(media_url: str) -> tuple:
     if(not media_url):
-        raise ValueError("MEDIA PREP ERROR: no media url was given")
+        print(f"Media prep error: no media url was give!")
+        raise
     
-    #send request to download media
+    #request to download media, from media_url
+    http_response: requests.Response = requests.get(media_url, timeout=30)
+    
+    #error check
     try:
-        http_response: requests.Response = requests.get(media_url, timeout=30)
         http_response.raise_for_status()
-    except requests.RequestException as error:
-        raise ValueError(f"MEDIA PREP ERROR: download failed {error}")
+    except requests.exceptions.HTTPError as error:
+        print(f"HTTP Error: {error}")
+        raise
 
     #extract media
     media_bytes: bytes = http_response.content
@@ -43,10 +47,13 @@ def prepare_media(media_url: str) -> tuple:
     #convert images to jpeg that are not in safe types
     safe_types: list[str] = ["image/jpeg", "image/png", "image/gif", "image/webp"]
     if(media_type.startswith("image/") and media_type not in safe_types): 
+    
+        #convert to jpeg with error checking
         try:
             media_bytes = convert_to_jpeg(media_bytes)
         except Exception as error:
-            raise ValueError(f"MEDIA PREP ERROR: could not convert image to jpeg, {error}")
+            print(f"ERROR: Media type was not in SAFE_TYPES AND, could NOT convert type {media_type} to JPEG")
+            raise
 
         media_type = "image/jpeg"
 

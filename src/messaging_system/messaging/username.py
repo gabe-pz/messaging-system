@@ -8,37 +8,45 @@ IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
 MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
 
 def username_ig(ig_id: str) -> str:
-    res = requests.get(
-        f"https://graph.instagram.com/v25.0/{ig_id}",
-        headers={"Authorization": f"Bearer {IG_ACCESS_TOKEN}"},
-        params={"fields": "username"},
-        timeout=20,
-    )
+    instagram_username_url: str = f"https://graph.instagram.com/v25.0/{ig_id}"
+    headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}"}
+    params: dict[str, str] = {"fields": "username"}
+    
+    response = requests.post(instagram_username_url, headers=headers, params=params, timeout=60)
+    try: 
+        response.raise_for_status()
+        
+        username: str = response.json()["username"]
+        
+        return username
 
-    res.raise_for_status()
-    return res.json()["username"]
+    except requests.exceptions.HTTPError as error:
+        print(f"HTTP ERROR for grab IG username: {error}")
+    
+    #return ig_id in case run into error
+    return ig_id
 
-def username_messenger(psid: str) -> str:
+def username_messenger(messenger_id: str) -> str:
+    messenger_username_url: str = "https://graph.facebook.com/v25.0/me/conversations"
+    headers: dict[str, str] = {"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}"}
+    params: dict[str, str] = {"user_id": messenger_id, "fields": "participants"}
+    
+    response = requests.get(messenger_username_url, headers=headers, params=params, timeout=60)
+
     try:
-        res = requests.get(
-            "https://graph.facebook.com/v25.0/me/conversations",
-            headers={"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}"},
-            params={"user_id": psid, "fields": "participants"},
-            timeout=20,
-        )
+        response.raise_for_status()
 
-        res.raise_for_status()
-
-        for conversation in res.json().get("data", []):
+        for conversation in response.json().get("data", []):
             for participant in conversation.get("participants", {}).get("data", []):
-                if(participant.get("id") == psid):
-                    return participant.get("name", psid)
+                if(participant.get("id") == messenger_id):
+                    return participant.get("name", messenger_id)
+    
+    except requests.exceptions.HTTPError as error: 
+        print(f"HTTP ERROR FOR GRABBING MESSENGER USERNAME OF: {error}")
 
-    #the psid still identifies them, so a failed lookup never stops a reply or an alert
-    except Exception as error:
-        print(f"[MESSENGER] name lookup for {psid} failed: {error}")
+    #return id in the case run into error
+    return messenger_id
 
-    return psid
 
 #GRAB USERNAMES FOR CHANNEL 
 def username(id: str, channel: str) -> str:

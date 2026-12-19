@@ -1,8 +1,15 @@
 from messaging_system._includes.language_models.model_calls import decision_model_call
 import json
 
-def router(state: dict, id: str, channel: str, route_criteria_questions: dict, route_instructions: str) -> tuple: 
-     
+def router(state: dict, id: str, channel: str, route_criteria_questions: dict[str, str], route_instructions: str) -> tuple: 
+    """
+    1. route_criteria_questions have keys/values as such:
+        key -> branch code 
+        value for key -> question to ask router for branch 
+        i.e "s_p": "Does this state belong in the service and pricing branch"
+    2. route_instructions are the explicit instructions to have the router read when deciding which branch the state belongs to
+    3. return is (category code, routers confidence for that code)
+    """
     #*****ROUTE CRITERIA & QUESTION*****
     route_criteria: dict = {
             #FSA CODES

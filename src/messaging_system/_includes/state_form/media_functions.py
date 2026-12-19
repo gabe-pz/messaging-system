@@ -1,6 +1,5 @@
+from messaging_system._includes.media.media_process.process_media import process_media
 from messaging_system._includes.media.media_prep import prepare_media
-from messaging_system._includes.media.media_process import process_media
-
 
 def process_general_media(attatchments: list) -> list[dict]:    
     #prepare media

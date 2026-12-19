@@ -7,11 +7,15 @@ def send_reply(system_response: str, id: str, channel: str) -> None:
     delete_value(f"pending_state_{id}")
 
     if(channel == "ig"):
-        senders.send_ig_message(id, system_response)
+        senders.send_meta_message(id, system_response, "ig")
     elif(channel == "blooio"):
         senders.send_blooio_message(id, system_response)
     elif(channel == "messenger"):
-        senders.send_messenger_message(id, system_response)
+        senders.send_meta_message(id, system_response, "messenger")
+    elif(channel == "testing_site"):
+        senders.send_website(id, system_response)
+
     else: 
-        raise ValueError(f"channel {channel} not supported!")
+        print(f"ERROR: channel {channel} not currently supported!")
+        raise
 

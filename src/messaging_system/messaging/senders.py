@@ -4,65 +4,81 @@ import requests, os, time
 BLOOIO_API_KEY = os.getenv("BLOOIO_API_KEY")
 IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
 MESSENGER_ACCESS_TOKEN = os.getenv("MESSENGER_ACCESS_TOKEN")
+SITE_SEND_KEY = os.getenv("SITE_SEND_KEY")
 
 #BASE SEND URLS
 BLOOIO_BASE_URL = "https://backend.blooio.com/v2/api"
+SITE_BASE_URL = "https://system-testing-site.vercel.app/api/webhook"
 IG_SEND_URL = "https://graph.instagram.com/v25.0/me/messages"
 MESSENGER_SEND_URL = "https://graph.facebook.com/v25.0/me/messages"
 
 #sender function for instagram
-def send_ig_message(recipient_id: str, text: str) -> bool:
-    try:
-        res = requests.post(
-            IG_SEND_URL,
-            headers={"Authorization": f"Bearer {IG_ACCESS_TOKEN}", "Content-Type": "application/json"},
-            json={"recipient": {"id": recipient_id}, "message": {"text": text}},
-            timeout=20,
-        )
-        if res.status_code >= 400:
-            print(f"[IG] send to {recipient_id} failed {res.status_code}: {res.text[:300]}")
-            return False
-        return True
-    except Exception as e:
-        print(f"[IG] send to {recipient_id} errored: {e}")
-        return False
+def send_meta_message(recipient_id: str, msg: str, channel: str) -> None:
+    
+    if(channel == "ig"):
+        #prepare request
+        headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}", "Content-Type": "application/json"}
+        payload: dict[str, dict[str, str]] = {"recipient": {"id": recipient_id}, "message": {"text": msg}}
 
-#sender function for messenger
-def send_messenger_message(recipient_id: str, text: str) -> bool:
-    try:
-        res = requests.post(
-            MESSENGER_SEND_URL,
-            headers={"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}", "Content-Type": "application/json"},
-            json={"recipient": {"id": recipient_id}, "messaging_type": "RESPONSE", "message": {"text": text}},
-            timeout=20,
-        )
-        if res.status_code >= 400:
-            print(f"[MESSENGER] send to {recipient_id} failed {res.status_code}: {res.text[:300]}")
-            return False
-        return True
-    except Exception as e:
-        print(f"[MESSENGER] send to {recipient_id} errored: {e}")
-        return False
+        response = requests.post(IG_SEND_URL,headers=headers, json=payload, timeout=60)
+        try:
+            response.raise_for_status()
+
+        except requests.exceptions.HTTPError as error: 
+            print(f"HTTP ERROR FOR IG SEND OF: {error}")
+            raise
+    elif(channel == "messenger"):
+        #prepare request
+        headers: dict[str, str] = {"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}", "Content-Type": "application/json"}
+        payload: dict[str, dict[str, str]] = {"recipient": {"id": recipient_id}, "message": {"text": msg}}
+
+        response = requests.post(MESSENGER_SEND_URL,headers=headers, json=payload, timeout=60)
+        try:
+            response.raise_for_status()
+
+        except requests.exceptions.HTTPError as error: 
+            print(f"HTTP ERROR FOR MESSENGER SEND OF: {error}")
+            raise
+    else: 
+        print(f"ERROR CHANNEL: {channel}, not supported meta sending channel yet")
+        raise
 
 #sender function for blooio
-def send_blooio_message(recipient: str, text: str) -> bool:
+def send_blooio_message(recipient: str, msg: str) -> None:
+
+    blooio_send_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe="")}/messages"
+    headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}", "Content-Type": "application/json"}
+    payload: dict[str, str] = {"text": msg}
+
+    response = requests.post(blooio_send_url, headers=headers, json=payload, timeout=60)
+
     try:
-        res = requests.post(
-            f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe='')}/messages",
-            headers={"Authorization": f"Bearer {BLOOIO_API_KEY}", "Content-Type": "application/json"},
-            json={"text": text},
-            timeout=20,
-        )
-        if res.status_code >= 400:
-            print(f"[BLOOIO] send to {recipient} failed {res.status_code}: {res.text[:300]}")
-            return False
-        return True
-    except Exception as e:
-        print(f"[BLOOIO] send to {recipient} errored: {e}")
-        return False
+        response.raise_for_status()
+    
+    except requests.exceptions.HTTPError as error:
+        print(f"HTTP ERROR FOR BLOOIO SEND OF: {error}")
+        raise
+
+#general sender function
+def send_website(recipient: str, msg: str) -> None:
+    site_send_url: str = f"{SITE_BASE_URL}/chats/messages"
+    headers: dict[str, str] = {"Authorization" : f"Bearer {SITE_SEND_KEY}", "Content-Type": "application/json"}
+    payload: dict[str, str] = {"recipient": recipient, "text": msg}
+    
+    response = requests.post(site_send_url, headers=headers, json=payload) 
+
+    try:
+        response.raise_for_status()
+    
+    except requests.exceptions.HTTPError as error:
+        print(f"HTTP ERROR FOR WEBSITE SEND OF: {error}")
+        raise
 
 #*****TYPING FUNCTIONS*****
 def typing_effect(channel: str, recipient: str) -> None: 
+    """
+    A function to simulate typing effects, meant to be called on the particular thread for the user message_batch already processing
+    """
     if(channel == "blooio"):
         typing_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe='')}/typing"
         headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}"}
