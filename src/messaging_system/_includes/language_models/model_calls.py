@@ -12,7 +12,7 @@ GENERATOR_MODEL: str = "mistralai/mistral-5-flash"
 MODEL_FALLBACK_LIST: list[str] = ["deepseek/deepseek-v4.1-flash-latest", "z-ai/glm-5.3-flash"]
 
 DECISIONS_URL: str = "https://openrouter.ai/api/v1/decisions"
-DECISIONS_MODEL: str = "typesafe/jev-1.16.0"
+DECISIONS_MODEL: str = "typesafe/jev-1.16"
 
 
 def return_data(result: dict) -> tuple[str, str, str, float, int, int]:
