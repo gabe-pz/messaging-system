@@ -6,11 +6,12 @@ import requests, os, json
 load_dotenv() 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
-GENERATOR_MODEL: str = "deepseek/deepseek-v4.1-flash-latest"
-GENERATOR_MODEL_FALLBACK: str = "z-ai/glm-5.3-flash"
+GENERATORS_URL: str = "https://openrouter.ai/api/v1/messages"
 
-DECISIONS_URL: str = "https://openrouter.ai/api/alpha/decisions"
+GENERATOR_MODEL: str = "mistralai/mistral-5-flash"
+MODEL_FALLBACK_LIST: list[str] = ["deepseek/deepseek-v4.1-flash-latest", "z-ai/glm-5.3-flash"]
+
+DECISIONS_URL: str = "https://openrouter.ai/api/v1/decisions"
 DECISIONS_MODEL: str = "typesafe/jev-1.16.0"
 
 
@@ -32,9 +33,23 @@ def return_data(result: dict) -> tuple[str, str, str, float, int, int]:
 
     return (llm_reply, llm_reasoning, finish_reason, cost, prompt_tokens, cached_tokens)
 
+def response_data(response) -> tuple[str, str, str, float, int, int]:
+    response.raise_for_status()
+    result: dict = response.json()
+    tuple_data: tuple = return_data(result)
+    return tuple_data
 
+def model_fallbacks(headers, payload) -> tuple:
 
-#call to decision model
+    for model in MODEL_FALLBACK_LIST:
+        payload["model"] = model
+        response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
+
+        if(response.status_code < 400): 
+            return (True, response_data(response))
+
+    return (False, ()) 
+
 def decision_model_call(state: str, questions: dict) -> dict:
     """ 
     state is what give the decision model to use to decide on
@@ -57,7 +72,7 @@ def decision_model_call(state: str, questions: dict) -> dict:
         print(f"Ran into HTTP error: {error}")
         raise
 
-#call to llm
+
 def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) -> tuple[str, str, str, float, int, int]:
     #system prompt
     system_block: dict = {"type": "text", "text": system_prompt, "cache_control": {"type": "ephemeral"}}
@@ -75,28 +90,16 @@ def llm_call(system_prompt: str, user_msg: str, max_tokens: int, effort: str) ->
     #send request
     response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
     
-    try: 
-        response.raise_for_status() 
-        result: dict = response.json()
-        tuple_data: tuple = return_data(result)
     
-        return tuple_data
-    
-    except requests.exceptions.HTTPError as error:
-        print(f"Ran into HTTP error: {error}")
-        print("Trying fallback model")
-        
-        payload["model"] = GENERATOR_MODEL_FALLBACK
-        response = requests.post(GENERATORS_URL, headers=headers, json=payload, timeout=60)
-        
-        try:
-            response.raise_for_status()
+    if(response.status_code < 400):
+        return response_data(response)
+    else: 
 
-            result: dict = response.json()
-            tuple_data: tuple = return_data(result)
+        model_fallback_results: tuple = model_fallbacks(headers, payload)
 
-            return tuple_data
-        except requests.exceptions.HTTPError as error: 
-            print(f"Ran into HTTP error: {error}")
-            print("Fallback failed, critical error")
-            return ("CRITICAL_ERROR!", "", "", 0.0, 0, 0)
+        if(not model_fallback_results[0]): 
+            print(f"FALLBACK FAILED FOR ALL MODELS IN LIST!")
+            raise
+
+        return model_fallback_results[1]
+
