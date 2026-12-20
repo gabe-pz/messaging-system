@@ -6,7 +6,7 @@ import requests, os, json
 load_dotenv() 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-GENERATORS_URL: str = "https://openrouter.ai/api/v1/messages"
+GENERATORS_URL: str = "https://openrouter.ai/api/v1/chat/completions"
 
 GENERATOR_MODEL: str = "mistralai/mistral-5-flash"
 MODEL_FALLBACK_LIST: list[str] = ["deepseek/deepseek-v4.1-flash-latest", "z-ai/glm-5.3-flash"]
