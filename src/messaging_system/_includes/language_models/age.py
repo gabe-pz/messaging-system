@@ -64,7 +64,7 @@ def enforcer(state: str, system_response: str, enforcer_instructions: list[str],
     enforcer_questions: dict = {}
     for i in range(len(enforcer_instructions)):
         enforcer_questions[f"violation_{i}"] = {
-                "type": "noul", "instructions": enforcer_instructions
+                "type": "noul", "instructions": enforcer_instructions[i]
         }
 
     #assemble the state
@@ -74,7 +74,7 @@ def enforcer(state: str, system_response: str, enforcer_instructions: list[str],
     enforcer_result: dict = model_call.decision_model_call(enforce_state, enforcer_questions)
     violations: list[str] = []
 
-    for i, violation in enumerate(enforcer_result):
+    for i, violation in enumerate(enforcer_questions):
         probability_yes: float = enforcer_result["answers"][violation]["noul"]
 
         if(probability_yes > confidence_threshold):
