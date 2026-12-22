@@ -1,4 +1,8 @@
 from messaging_system._includes.language_models import age 
+from messaging_system._includes.language_models.checker.checker import checker
+from messaging_system._includes.log_tools import reddis_log
+from messaging_system.hils import send_hil
+
 import json
 
 #PARAMETERS
@@ -12,7 +16,7 @@ S_P_ENFORCER_CONFIDENCE_THRESHOLD: float = 0.7
 S_P_REGENERATOR_MAX_TOKENS: int = 48000 
 S_P_REGENERATOR_EFFORT_LEVEL: str = "high"
 
-def services_prices_branch(state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]], 
+def services_prices_branch(id: str, state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]], 
     system_prompts: dict[str, str], enforcer_instructions: list[str], s_p_details_json_path: str) -> str:
     """
     - takes in state and s_p details then goes through the full AGE steps to produce reply
@@ -33,6 +37,7 @@ def services_prices_branch(state: dict, analyzer_instructions: dict[str, str], a
 
     with open(s_p_details_json_path, "r") as details_file:
         s_p_details_dict: dict = json.load(details_file)
+    
 
     
     #*****ANALYZE*****
@@ -41,6 +46,13 @@ def services_prices_branch(state: dict, analyzer_instructions: dict[str, str], a
     #results
     analyzer_details: str = analyzer_results[0]
     analyzer_codes: list[str] = analyzer_results[1]
+
+    #*****CHECKER STEP*****
+    check_details: bool = checker(id, state_as_text, analyzer_details)
+    if(check_details):
+        reddis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
+        send_hil.dev_send_discord("checker_restricted", id)
+        return ""
 
     #******GENERATOR******
     generator_system_prompt: str = system_prompts["s_p_generator_system_prompt"]

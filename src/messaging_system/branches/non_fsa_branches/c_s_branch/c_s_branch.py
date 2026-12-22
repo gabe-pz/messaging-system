@@ -1,6 +1,7 @@
 from messaging_system._includes.log_tools import reddis_log
 from messaging_system._includes.language_models import age 
 from messaging_system._includes.language_models import model_calls 
+from messaging_system._includes.language_models.checker.checker import checker
 from messaging_system.hils import send_hil
 
 from messaging_system.branches.non_fsa_branches.c_s_branch import c_s_checker_prompts 
@@ -65,6 +66,13 @@ def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], a
                                                     c_s_details_dict)
     analyzer_details: str = analyzer_results[0]
     analyzer_codes: list[str] = analyzer_results[1]
+
+    #*****CHECKER STEP*****
+    check_details: bool = checker(id, state_as_str, analyzer_details)
+    if(check_details):
+        reddis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
+        send_hil.dev_send_discord("checker_restricted", id)
+        return ""
 
     #******GENERATE***** 
     aa_prompt: str = system_prompts["aa_system_prompt"] 
