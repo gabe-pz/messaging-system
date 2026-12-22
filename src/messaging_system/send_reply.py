@@ -1,10 +1,10 @@
-from messaging_system._includes.log_tools.reddis_log import delete_value
+from messaging_system._includes.log_tools import reddis_log
 from messaging_system.messaging import senders 
 
 def send_reply(system_response: str, id: str, channel: str) -> None:
 
     #delete pending state
-    delete_value(f"pending_state_{id}")
+    reddis_log.delete_value(f"pending_state_{id}")
 
     if(channel == "ig"):
         senders.send_meta_message(id, system_response, "ig")
@@ -14,7 +14,8 @@ def send_reply(system_response: str, id: str, channel: str) -> None:
         senders.send_meta_message(id, system_response, "messenger")
     elif(channel == "test_site"):
         senders.send_test_site(id, system_response)
-
+    
+    reddis_log.reddis_write_msg(f"system_response_{id}")
     else: 
         print(f"ERROR: channel {channel} not currently supported!")
         raise
