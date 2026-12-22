@@ -12,14 +12,12 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict | No
     #******FORMULATE USER MESSAGE*****
     try:
         user_message: dict = message_form.message_form(message_batch, channel)
+        reddis_log.reddis_write_msg(f"user_message_{id}", user_message)
         return user_message
 
     except Exception as error:
         print(f"user_message_{id} formulation error: {error}")
         raise
-
-    #*****WRITE USER MESSAGE******
-    reddis_log.reddis_write_msg(key, user_message)
         
 
 
