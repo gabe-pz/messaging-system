@@ -45,40 +45,33 @@ def message_history_form(id: str) -> dict | None:
 
     conversation_summary: str | None = read_value(f"previous_conversation_summary_{id}")
     user_messages: list[str] = reddis_read_msg(f"user_message_{id}") 
-    system_responses: list[str] = reddis_read_msg(f"system_response_{id}]") 
+    system_responses: list[str] = reddis_read_msg(f"system_response_{id}]")  
     
-
+    #check sizes
     user_messages_len: int = len(user_messages)
     system_responses_len: int = len(system_responses)
+    diff: int = system_responses_len - user_messages_len
     
+    #bring to same size
+    for i in range(abs(diff)):
+        if(diff == 0):
+            break
+        elif(diff > 0):
+            user_messages.append("")
+        else: 
+            system_responses.append("")
+
     conversation_history: dict = {}
 
     try: 
         if(conversation_summary is not None):
-
             conversation_history[f"previous_conversation_summary"] = conversation_summary
 
-            if(system_responses_len > user_messages_len):
-                for i in range(system_responses_len):
-                    conversation_history[f"user_message_{i}"] = user_messages[i]
-                    conversation_history[f"system_response_{i}"] = system_responses[i]
-            else:
-                for i in range(user_messages_len):
-                    conversation_history[f"user_message_{i}"] = user_messages[i]
-                    conversation_history[f"system_response_{i}"] = system_responses[i]
-        else:
-            if(system_responses_len > user_messages_len):
-                for i in range(system_responses_len):
-                    conversation_history[f"user_message_{i}"] = user_messages[i]
-                    conversation_history[f"system_response_{i}"] = system_responses[i]
-            else:
-                for i in range(user_messages_len):
-                    conversation_history[f"user_message_{i}"] = user_messages[i]
-                    conversation_history[f"system_response_{i}"] = system_responses[i]
-
+        for i in range(len(system_responses)):
+            conversation_history[f"user_message_{i}"] = user_messages[i]
+            conversation_history[f"system_responses_{i}"] = system_responses[i]
 
         return conversation_history
-
     except Exception as error: 
         print(f"Error forming the message history: {error}")
         raise
