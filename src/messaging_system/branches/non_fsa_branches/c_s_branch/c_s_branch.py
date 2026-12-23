@@ -1,7 +1,7 @@
 from messaging_system._includes.log_tools import reddis_log
 from messaging_system._includes.language_models import age 
 from messaging_system._includes.language_models import model_calls 
-from messaging_system._includes.language_models.checker.checker import checker
+from messaging_system._includes.language_models.checker.checker import check_info
 from messaging_system.hils import send_hil
 
 from messaging_system.branches.non_fsa_branches.c_s_branch import c_s_checker_prompts 
