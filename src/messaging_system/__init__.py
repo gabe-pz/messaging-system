@@ -21,4 +21,5 @@ from messaging_system.data_logging.ghl_log import log_to_ghl
 
 #age and reddis log 
 from messaging_system._includes.language_models import age 
+from messaging_system._includes.language_models.checker import checker
 from messaging_system._includes.log_tools import reddis_log

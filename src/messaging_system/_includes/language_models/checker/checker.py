@@ -3,7 +3,7 @@ from messaging_system._includes.language_models.model_calls import decision_mode
 
 CHECKER_VALUE_THRESHOLD: float = 0.7
 
-def checker(id: str, state: str, details: str) -> bool: 
+def check_info(id: str, state: str, details: str) -> bool: 
     checker_question: dict = {"lacks_details" : {"type": "noul", "instructions": checker_instructions}}
 
     checker_result: dict = decision_model_call(state, checker_question)
