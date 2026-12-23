@@ -5,6 +5,11 @@ B_O_GENERATOR_MAX_TOKENS: int = 18000
 B_O_GENERATOR_EFFORT_LEVEL: str = "medium"
 
 def business_operations_branch(state: dict, system_prompt: str, business_details: dict) -> str:
+    """
+    # Process:
+    - pass in the state and bizz details dict, then generates response
+    - no a or e steps here
+    """
     state_as_str: str = json.dumps(state, ensure_ascii=False)
     b_o_details: str = json.dumps(business_details, ensure_ascii=False)
     #*****GENERATOR******
@@ -20,10 +25,10 @@ def business_operations_branch(state: dict, system_prompt: str, business_details
     print("***********DATA FOR GENERATOR STEP**********")
     print(f"SYSTEM_REPLY_1: {system_reply}")
     print(f"SYSTEM_REASING: {system_reasoning}")
-    print(f"SYSTEM_FINISH_REASON: {generator_results}") 
-    print(f"SYSTEM_COST: {system_reply}")
-    print(f"PROMPT_TOKENS: {system_reasoning}")
-    print(f"CACHED_TOKENS: {generator_results}")
+    print(f"SYSTEM_FINISH_REASON: {system_finish_reason}") 
+    print(f"SYSTEM_COST: {system_cost}")
+    print(f"PROMPT_TOKENS: {prompt_tokens}")
+    print(f"CACHED_TOKENS: {cached_tokens}")
     print()
 
     return system_reply

@@ -9,12 +9,18 @@ import json
 
 
 def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]], 
-        system_prompts: dict[str, str], c_s_details_json_path: str, message_url: str, channel: str, id: str) -> str: 
+        system_prompts: dict[str, str], c_s_details_json_path: str, channel: str, id: str) -> str: 
     """
+    # Process Defined:
     - takes in state and c_s_details then responds to user message, ending on question asking for pictures to price
       and puts into pending state for pictures
     - on next message from them, pertaining to c_s, after the ask for pictures, if it contains the pictures, the user 
-      is then acknowledged, restricted, and a hil is sent. Else they are re-asked for pictures
+      is then acknowledged, restricted, and a hil is sent. Else they are re-asked for pictures 
+    
+    
+    # Instruction Format:
+    - the analyzer instructions is the same as s_p
+    - the analyzer criteria is the as s_p
     - for the system_prompts dict, the keys/values are as such: 
         "arh" : the system prompt for generator to acknowledge pics and msg, then code resticts and sends hil 
         "ar" : the system prompt for generator to acknowledge user message pertaining to c_s still and reask the user for pics
@@ -29,6 +35,7 @@ def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], a
 
     #*******STATE_CHECK*******
     pending_pics: str | None = reddis_log.read_value(f"pending_pics_{id}")
+
     #pending_pics
     if(pending_pics is not None): 
         #check if user has sent pic
@@ -49,7 +56,7 @@ def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], a
             reddis_log.delete_value(f"pending_pics_{id}")
 
             #send_hil
-            send_hil.hil_send_discord("custom job", channel, id, message_url)
+            send_hil.hil_send_discord("custom job", channel, id)
 
             return generator_reply
         else:
@@ -68,7 +75,7 @@ def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], a
     analyzer_codes: list[str] = analyzer_results[1]
 
     #*****CHECKER STEP*****
-    check_details: bool = checker(id, state_as_str, analyzer_details)
+    check_details: bool = check_info(id, state_as_str, analyzer_details)
     if(check_details):
         reddis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
         send_hil.dev_send_discord("checker_restricted", id)
@@ -78,12 +85,26 @@ def custom_services_branch(state: dict, analyzer_instructions: dict[str, str], a
     aa_prompt: str = system_prompts["aa_system_prompt"] 
     generator_results: tuple[str, str, str, float, int, int] = age.generator(state_as_str, aa_prompt, 
                                                                     20000, "high", analyzer_details) 
-    generator_reply: str = generator_results[0]
-    
+    system_reply: str = generator_results[0]
+    system_reasoning: str = generator_results[1]
+    system_finish_reason: str = generator_results[2]
+    system_cost: float = generator_results[3]
+    prompt_tokens: int = generator_results[4]
+    cached_tokens: int = generator_results[5]
+
+    print("***********DATA FOR GENERATOR STEP**********")
+    print(f"SYSTEM_REPLY_1: {system_reply}")
+    print(f"SYSTEM_REASING: {system_reasoning}")
+    print(f"SYSTEM_FINISH_REASON: {generator_results}") 
+    print(f"SYSTEM_COST: {system_cost}")
+    print(f"PROMPT_TOKENS: {system_reasoning}")
+    print(f"CACHED_TOKENS: {generator_results}")
+    print()
+
     #******STATE UPDATE*****
     reddis_log.write_value(f"pending_pics_{id}", "1")
 
-    return generator_reply
+    return system_reply 
 
 
 

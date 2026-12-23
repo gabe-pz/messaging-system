@@ -19,18 +19,21 @@ S_P_REGENERATOR_EFFORT_LEVEL: str = "high"
 def services_prices_branch(id: str, state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]], 
     system_prompts: dict[str, str], enforcer_instructions: list[str], s_p_details_json_path: str) -> str:
     """
-    - takes in state and s_p details then goes through the full AGE steps to produce reply
+    # Process:
+    - takes in state and s_p_details json path, then goes through the full AGE steps to produce a reply
+
+    # Parameter Format:
     - for analyzer_instructions dict the keys/values are as such: 
         keys -> s_p_i -> the service code for a particular service
-        values for a s_p_i -> the question to ask analyzer if the state pertains to the particular service
+        values for s_p_i -> the question to ask analyzer if the state pertains to the particular service
     - for analyzer_criteria dict the keys/values are as such:
         keys are the same as analyzer_instructions
-        values for a particular s_p_i -> a dict with 2 keys: 
-            - either true or false, where true is a string explaining to jev, what it means to be true, and same for false
+        values for a particular s_p_i -> a dict with a single key:
+            - True -> a string explaining to decision model, what it means to be true
     - for system_prompts dict, the keys/values are as such: 
         s_p_generator_system_prompt : gen system_prompt
         s_p_regenerator_system_prompt : regen system_prompt
-    - for enforcer_instructions, it is a list of particular questions to ask jev to determine if generated response violates any
+    - for enforcer_instructions, it is a list of particular questions 
     """
     #*****PREP*****
     state_as_text: str = json.dumps(state, ensure_ascii=False)
@@ -72,12 +75,11 @@ def services_prices_branch(id: str, state: dict, analyzer_instructions: dict[str
     print("***********DATA FOR GENERATOR STEP**********")
     print(f"SYSTEM_REPLY_1: {system_reply}")
     print(f"SYSTEM_REASING: {system_reasoning}")
-    print(f"SYSTEM_FINISH_REASON: {generator_results}") 
-    print(f"SYSTEM_COST: {system_reply}")
-    print(f"PROMPT_TOKENS: {system_reasoning}")
-    print(f"CACHED_TOKENS: {generator_results}")
+    print(f"SYSTEM_FINISH_REASON: {system_finish_reason}") 
+    print(f"SYSTEM_COST: {system_cost}")
+    print(f"PROMPT_TOKENS: {prompt_tokens}")
+    print(f"CACHED_TOKENS: {cached_tokens}")
     print()
-
 
     #******ENFORCER*****
     enforcer_results: tuple[bool, str] = age.enforcer(state_as_text, system_reply, enforcer_instructions,
