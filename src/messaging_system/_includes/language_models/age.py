@@ -13,9 +13,9 @@ def log_generator_output(generator_results: tuple[str, str, str, float, int, int
     print("***********Generator Data**********")
     print(f"SYSTEM_REPLY_1: {system_reply}")
     print(f"SYSTEM_REASING: {system_reasoning}")
-    print(f"SYSTEM_FINISH_REASON: {generator_results}") 
+    print(f"SYSTEM_FINISH_REASON: {system_finish_reason}") 
     print(f"SYSTEM_COST: {system_cost}")
-    print(f"PROMPT_TOKENS: {system_reasoning}")
+    print(f"PROMPT_TOKENS: {prompt_tokens}")
     print(f"CACHED_TOKENS: {cached_tokens}")
 
 
