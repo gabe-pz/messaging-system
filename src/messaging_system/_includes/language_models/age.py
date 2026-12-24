@@ -1,6 +1,24 @@
 import messaging_system._includes.language_models.model_calls as model_call
 import requests, json 
 
+def log_generator_output(generator_results: tuple[str, str, str, float, int, int]) -> None:
+
+    system_reply: str = generator_results[0]
+    system_reasoning: str = generator_results[1]
+    system_finish_reason: str = generator_results[2]
+    system_cost: float = generator_results[3]
+    prompt_tokens: int = generator_results[4]
+    cached_tokens: int = generator_results[5]
+
+    print("***********Generator Data**********")
+    print(f"SYSTEM_REPLY_1: {system_reply}")
+    print(f"SYSTEM_REASING: {system_reasoning}")
+    print(f"SYSTEM_FINISH_REASON: {generator_results}") 
+    print(f"SYSTEM_COST: {system_cost}")
+    print(f"PROMPT_TOKENS: {system_reasoning}")
+    print(f"CACHED_TOKENS: {cached_tokens}")
+
+
 def analyze(state: str, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]], branch: str, details_dict: dict, confidence_threshold: float = 0.6) -> tuple[str, list[str]]: 
     """
     1. state is the particular state to analyze 
