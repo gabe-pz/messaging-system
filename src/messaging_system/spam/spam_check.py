@@ -16,11 +16,9 @@ def spam_checker(user_text: str) -> bool:
     spam_result: dict = decision_model_call(user_text, spam_noul_question)
    
 
-    spam_answer: dict = spam_result["answers"]["spam"]
-    category: str = spam_answer["choice"]
-    confidence: float = spam_answer["confidence"]
+    spam_confidence: float = spam_result["answers"]["spam"]["noul"]
     
-    if(confidence > confidence_spam):
+    if(spam_confidence > confidence_spam):
         return True
 
     return False

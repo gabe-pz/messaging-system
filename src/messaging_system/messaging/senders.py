@@ -95,9 +95,11 @@ def typing_effect(channel: str, recipient: str) -> None:
         typing_url: str = f"{BLOOIO_BASE_URL}/chats/{quote(recipient, safe='')}/typing"
         headers: dict[str, str] = {"Authorization": f"Bearer {BLOOIO_API_KEY}"}
     elif(channel == "ig"):
+        typing_url: str = IG_SEND_URL
         headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}", "Content-Type": "application/json"}
         payload: dict = {"recipient": {"id": recipient}, "sender_action": "typing_on"}
     elif(channel == "messenger"):
+        typing_url: str = MESSENGER_SEND_URL
         headers: dict[str, str] = {"Authorization": f"Bearer {MESSENGER_ACCESS_TOKEN}", "Content-Type": "application/json"}
         payload: dict = {"recipient": {"id": recipient}, "sender_action": "typing_on"}
     else: 
@@ -105,8 +107,16 @@ def typing_effect(channel: str, recipient: str) -> None:
     
     #effects
     time.sleep(5)
-    requests.post(typing_url, headers=headers, timeout=10)
+    if(channel == "blooio"):
+        requests.post(typing_url, headers=headers, timeout=10)
+    else:
+        requests.post(typing_url, headers=headers, json=payload, timeout=10)
     
+    #blooio stops with a delete, meta wants a typing_off instead
     time.sleep(7)
-    requests.delete(typing_url, headers=headers, timeout=10)
+    if(channel == "blooio"):
+        requests.delete(typing_url, headers=headers, timeout=10)
+    else:
+        payload["sender_action"] = "typing_off"
+        requests.post(typing_url, headers=headers, json=payload, timeout=10)
 

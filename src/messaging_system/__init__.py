@@ -4,8 +4,8 @@ from messaging_system.router import router
 from messaging_system.send_reply import send_reply
 
 #branches
-from messaging_system.branches.fsa_branches import s_p_branch, b_o_branch
-from messaging_system.branches.non_fsa_branches.c_s_branch import c_s_branch
+from messaging_system.branches import fsa_branches 
+from messaging_system.branches import non_fsa_branches 
 
 #spam check
 from messaging_system.spam.spam_check import spam_checker
@@ -19,7 +19,6 @@ from messaging_system.messaging.username import username
 from messaging_system.data_logging.dashboard_log import log_to_dashboard
 from messaging_system.data_logging.ghl_log import log_to_ghl
 
-#age and reddis log 
-from messaging_system._includes.language_models import age 
-from messaging_system._includes.language_models.checker import checker
-from messaging_system._includes.log_tools import reddis_log
+#age and redis log 
+from messaging_system._includes.language_models import branch_functions as bf
+from messaging_system._includes.log_tools import redis_log

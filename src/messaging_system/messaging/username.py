@@ -12,7 +12,7 @@ def username_ig(ig_id: str) -> str:
     headers: dict[str, str] = {"Authorization": f"Bearer {IG_ACCESS_TOKEN}"}
     params: dict[str, str] = {"fields": "username"}
     
-    response = requests.post(instagram_username_url, headers=headers, params=params, timeout=60)
+    response = requests.get(instagram_username_url, headers=headers, params=params, timeout=60)
     try: 
         response.raise_for_status()
         

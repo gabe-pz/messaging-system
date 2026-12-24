@@ -1,6 +1,6 @@
 #helper includes
 from messaging_system._includes.state_form import message_form 
-from messaging_system._includes.log_tools import reddis_log 
+from messaging_system._includes.log_tools import redis_log 
 
 #standard imports 
 from datetime import datetime
@@ -12,7 +12,7 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict | No
     #******FORMULATE USER MESSAGE*****
     try:
         user_message: dict = message_form.message_form(message_batch, channel)
-        reddis_log.reddis_write_msg(f"user_message_{id}", user_message)
+        redis_log.redis_write_msg(f"user_message_{id}", user_message)
         return user_message
 
     except Exception as error:
@@ -45,6 +45,6 @@ def state_create(message_batch: list, channel: str, id: str, business_tz: str) -
     state: dict = {"current_date_time": current_date_time, "current_user_message": user_message, "message_history": message_history}
 
     #write the state as pending
-    reddis_log.write_value(f"pending_state_{id}", state)
+    redis_log.write_value(f"pending_state_{id}", state)
     
     return state

@@ -41,11 +41,10 @@ def message_form(current_message_batch: list, channel: str) -> dict:
 
 #function that forms the message history in state
 def message_history_form(id: str) -> dict | None:
-    from messaging_system._includes.log_tools.reddis_log import read_value, reddis_read_msg
-
+    from messaging_system._includes.log_tools.redis_log import read_value, redis_read_msg
     conversation_summary: str | None = read_value(f"previous_conversation_summary_{id}")
-    user_messages: list[str] = reddis_read_msg(f"user_message_{id}") 
-    system_responses: list[str] = reddis_read_msg(f"system_response_{id}]")  
+    user_messages: list[str] = redis_read_msg(f"user_message_{id}") 
+    system_responses: list[str] = redis_read_msg(f"system_response_{id}")  
     
     #check sizes
     user_messages_len: int = len(user_messages)
