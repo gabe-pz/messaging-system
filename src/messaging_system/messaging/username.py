@@ -55,6 +55,5 @@ def username(id: str, channel: str) -> str:
 
     elif(channel == "messenger"):
         return username_messenger(id)
-
     else:
         return id

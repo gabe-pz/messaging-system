@@ -119,4 +119,3 @@ def typing_effect(channel: str, recipient: str) -> None:
     else:
         payload["sender_action"] = "typing_off"
         requests.post(typing_url, headers=headers, json=payload, timeout=10)
-

@@ -19,6 +19,7 @@ def router(state: dict, id: str, channel: str, route_criteria_questions: dict[st
             "n_i" : route_criteria_questions["n_i"],
             "b" : route_criteria_questions["b"],
             "g_t" : route_criteria_questions["g_t"],
+            "closing_statement": route_criteria_questions["closing_statement"],
 
             #NON-FSA CODES
             "c_s" : route_criteria_questions["c_s"],

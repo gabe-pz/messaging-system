@@ -59,6 +59,7 @@ def analyze_gen_enforce(state: dict, analyzer_instructions: dict[str, str], anal
     if(check):
         check_details: bool = bf.check_info(id, state_as_str, analyzer_details)
         print(f"Checker Result: {check_details}")
+
         if(check_details):
             redis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
             send_hil.dev_send_discord("checker_restricted", id)

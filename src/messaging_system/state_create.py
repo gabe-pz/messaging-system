@@ -24,14 +24,14 @@ def user_message_create(message_batch: list, channel: str, id: str) -> dict | No
 def state_create(message_batch: list, channel: str, id: str, business_tz: str) -> dict:
     """
     1. message_batch is a list that can have elements of:
-        - strings that are user text j
-        - lists of dicts that are attachments
+        - strings that are users text sent
+        - lists of dicts, where each element is an attachment for particular channel
         - dicts that are refferals for meta channels
-    2. channels are: 
+    2.supported channels are: 
         - "blooio" for blooio
         - "ig" for instagram
         - "messenger" for messenger
-        - "testing_site" for the testing website
+        - "test_site" for the testing website
     3. business_tz is the time zone for business: 
         - format should be of that such that accepted by ZoneInfo function from zone info lib
     """

@@ -20,5 +20,5 @@ def log_to_dashboard(state: dict, more_info: dict, attatchments: list[str] = [])
         response.raise_for_status()
 
     except requests.exceptions.HTTPError as error:
-        print(f"GHL HTTP ERROR: {error}")
+        print(f"LOG TO DASH HTTP ERROR: {error}")
         raise

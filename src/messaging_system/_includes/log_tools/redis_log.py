@@ -32,6 +32,14 @@ def redis_write_msg(key: str, value) -> None:
 
 #read genric value 
 def read_value(key: str):
+    """
+    write values in package:
+    1. pending_state_{id} -> write when create state, then remove on send, such that if there when boot, then still need a send 
+    2. previous_conversation_summary_{id} -> the last conversation summary
+    3. pending_pics_{id} -> pictures are pending(written in non_fsa_branches.py pics_analyze_gen())
+    4. restricted_{id} -> user is restricted and should not be answered
+    5. checker_restricted_{id} -> user has been restricted by checker, due to lack of info, should contact dev, dev write reply and updates info, then on next deploy, that response is sent and info is updated 
+    """
 
     try:
         value = redis_client.get(key)
