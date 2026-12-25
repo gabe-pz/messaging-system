@@ -7,10 +7,11 @@ import json
 
 def analyze_gen_enforce(state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]],
                         system_prompts: dict[str, str], enforcer_instructions: list[str], details_json_path: str, branch_code: str,
-                        model_parameters: dict, check: bool, id:str="") -> str:
+                        model_parameters: dict, check: bool, id:str="") -> tuple[str, list[str], str, tuple[bool, str]]:
     """
-    This function analyzes the state and produces the details needed for a response, it then sends the state and details it outputted to the generator and then enforcers rules on response as defined in the 
-    enforcer instructions. Also has ability to apply a checker step if desired
+    - This function analyzes the state and produces the details needed for a response, it then sends the state and details it outputted to the generator and then enforcers rules on response as defined in the 
+      enforcer instructions. Also has ability to apply a checker step if desired
+    - Return is (system_reply, analyzer_codes, regen_system_reply, enforcer_results) 
 
     # Some Parameters
     1. analyzer_instructions has keys of the service codes in the format of 
@@ -53,7 +54,8 @@ def analyze_gen_enforce(state: dict, analyzer_instructions: dict[str, str], anal
     #results
     analyzer_details: str = analyzer_results[0]
     analyzer_codes: list[str] = analyzer_results[1]
-    print(f"Analyzer codes: {",".join(analyzer_codes)}")
+    analyzer_codes_readable: str = ",".join(analyzer_codes)
+    print(f"Analyzer codes: {analyzer_codes_readable}")
 
     #*****CHECKER STEP*****
     if(check):
@@ -63,7 +65,8 @@ def analyze_gen_enforce(state: dict, analyzer_instructions: dict[str, str], anal
         if(check_details):
             redis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
             send_hil.dev_send_discord("checker_restricted", id)
-            return ""
+
+            return ("checker_restricted", analyzer_codes, "", (False, ""))
 
     #******GENERATOR******
     generator_system_prompt: str = system_prompts["generator_system_prompt"]
@@ -86,17 +89,18 @@ def analyze_gen_enforce(state: dict, analyzer_instructions: dict[str, str], anal
         regenerator_results: tuple[str, str, str, float, int, int] = bf.generator(state_as_str, regenerator_system_prompt, 
                 regenerator_max_tokens, regenerator_effort_level, analyzer_details, system_reply, violation_reason)
   
-        system_reply: str = regenerator_results[0]
+        regen_system_reply: str = regenerator_results[0]
         bf.log_generator_output(regenerator_results)
         print("*"*40)
-        return system_reply
+        return (system_reply, analyzer_codes, regen_system_reply, enforcer_results) 
 
     print("*"*40) 
-    return system_reply
+    return (system_reply, analyzer_codes, "", (False, "")) 
 
-def gen(state: dict, system_prompts: dict[str, str], details_dict: dict, model_parameters: dict, enforce: bool, enforcer_instructions: list[str]=[]) -> str:
+def gen(state: dict, system_prompts: dict[str, str], details_dict: dict, model_parameters: dict, enforce: bool, enforcer_instructions: list[str]=[]) -> tuple[str, str, tuple[bool, str]]:
     """
-    This function sends the state to the generator with some given details(details_dict), with an optional enforce step
+    - This function sends the state to the generator with some given details(details_dict), with an optional enforce step
+    - Return is: (system_reply, regen_system_reply, enforcer_results)
 
     # Some parameters
     1. The system prompts dict have the keys and values as such 
@@ -144,20 +148,22 @@ def gen(state: dict, system_prompts: dict[str, str], details_dict: dict, model_p
             regenerator_results: tuple = bf.generator(state_as_str, regenerator_system_prompt, 
                     regenerator_max_tokens, regenerator_effort_level, details_str, system_reply, violation_reason)
             
-            system_reply: str = regenerator_results[0]
+            regen_system_reply: str = regenerator_results[0]
             bf.log_generator_output(regenerator_results)
             print("*"*40)
-            return system_reply
+
+            return (system_reply, regen_system_reply, enforcer_results)
 
     print("*"*40) 
-    return system_reply
+    return (system_reply, "", (False, ""))
 
 def analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]],
                 system_prompt: str, details_json_path: str, branch_code: str,
-                model_parameters: dict, check: bool, id: str ="") -> str:
+                model_parameters: dict, check: bool, id: str ="") -> tuple[str, list[str]]:
     """
-    This function analyzes the state and produces the details needed for a generated response, it then sensds the state and details outputted into generator to produce reply. It 
-    also has an optional checker step
+    - This function analyzes the state and produces the details needed for a generated response, it then sensds the state and details outputted into generator to produce reply. It 
+      also has an optional checker step
+    - Return is: (system_reply, analyzer_codes)
 
     # Some Parameters
     1. analyzer_instructions has keys of the service codes in the format of 
@@ -192,7 +198,8 @@ def analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyzer_cri
     #results
     analyzer_details: str = analyzer_results[0]
     analyzer_codes: list[str] = analyzer_results[1]
-    print(f"Analyzer codes: {",".join(analyzer_codes)}")
+    analyzer_codes_readable: str = ",".join(analyzer_codes)
+    print(f"Analyzer codes: {analyzer_codes_readable}")
 
     #*****CHECKER STEP*****
     if(check):
@@ -201,7 +208,8 @@ def analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyzer_cri
         if(check_details):
             redis_log.write_value(f"checker_restricted_{id}", "checker_restricted")
             send_hil.dev_send_discord("checker_restricted", id)
-            return ""
+
+            return ("checker_restricted", analyzer_codes)
 
     #******GENERATOR******
     generator_results: tuple = bf.generator(state_as_str, system_prompt, generator_max_tokens, generator_effort_level, analyzer_details)
@@ -209,6 +217,6 @@ def analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyzer_cri
     bf.log_generator_output(generator_results)
 
     print("*"*40) 
-    return system_reply
+    return (system_reply, analyzer_codes)
 
 

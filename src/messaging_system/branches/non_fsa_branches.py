@@ -31,11 +31,12 @@ check_pic_criteria: dict = {
 
 def pics_analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyzer_criteria: dict[str, dict[str, str]],
                      system_prompts: dict[str, str], details_json_path: str, check: bool, branch_code: str, channel: str, 
-                     id: str, model_parameters: dict) -> str: 
+                     id: str, model_parameters: dict) -> tuple[str, list[str]]: 
     """
-    This function takes in the state, analyzes it and produces details needed for a response, where the response is always asking the user 
-    to send a picture of a particular thing they are wanting a service done on, that is needed to be quoted by humans. 
-    It updates the state after asked for pics, then each time after it checks if sent, if they were, restricts user and send hil, else reasks 
+    - This function takes in the state, analyzes it and produces details needed for a response, where the response is always asking the user 
+      to send a picture of a particular thing they are wanting a service done on, that is needed to be quoted by humans. 
+    - It updates the state after asked for pics, then each time after it checks if sent, if they were, restricts user and send hil, else reasks 
+    - Return is: (system_reply, analyzer_codes)
 
     # Some Parameters
     1. analyzer_instructions has keys of the service codes in the format of 
@@ -86,7 +87,7 @@ def pics_analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyze
             print("hil sent to discord")
 
             print("*"*40)
-            return system_reply 
+            return (system_reply, [])
 
         else:
             #acknowledge message and Re-ask
@@ -96,22 +97,23 @@ def pics_analyze_gen(state: dict, analyzer_instructions: dict[str, str], analyze
             bf.log_generator_output(generator_results)
             
             print("*"*40)
-            return system_reply 
-    
+            return (system_reply, []) 
+   
     #******ANALYYZE AND GENERATE****** 
-    system_reply: str = fsb.analyze_gen(state, analyzer_instructions, analyzer_criteria, system_prompts["aa_system_prompt"], details_json_path, branch_code, model_parameters, False)
-
+    analyze_gen_results: tuple[str, list[str]]= fsb.analyze_gen(state, analyzer_instructions, analyzer_criteria, system_prompts["aa_system_prompt"], details_json_path, branch_code, model_parameters, False)
+    
     #******STATE UPDATE*****
     redis_log.write_value(f"pending_pics_{id}", "pending_pics")
 
     print("waiting on pics, question asked")
     print("*"*40)
-    return system_reply 
+    return analyze_gen_results
 
-def gen_restrict(state: dict, details_dict: dict, system_prompts: dict[str, str], id: str, model_parameters: dict, enforce: bool, enforcer_instructions: list[str]=[]) -> str:
+def gen_restrict(state: dict, details_dict: dict, system_prompts: dict[str, str], id: str, model_parameters: dict, enforce: bool, enforcer_instructions: list[str]=[]) -> tuple[str, str, tuple[bool, str]]:
     """
-    This function generates reply with details_dict, then restricts the user. It has an optional enforce step
-
+    - This function generates reply with details_dict, then restricts the user. It has an optional enforce step
+    - Return is: (system_reply, regen_system_reply, enforcer_results)
+    
     # Some Parameters 
     1. system_prompts are the generator system_prompts and optional regenerator system prompt, keys are 
         "generator_system_prompt"
@@ -125,12 +127,13 @@ def gen_restrict(state: dict, details_dict: dict, system_prompts: dict[str, str]
     3. then if using enforce(set to true), include instructions for each thing to enforce, as element in list
     """
 
-    system_reply: str = fsb.gen(state, system_prompts, details_dict, model_parameters, enforce, enforcer_instructions)
+    gen_results: tuple[str, str, tuple[bool, str]] = fsb.gen(state, system_prompts, details_dict, model_parameters, enforce, enforcer_instructions)
     redis_log.write_value(f"restricted_{id}", "user_restricted")
-
-    print("user has been answered and restricted") 
+    print("user has been answered and is now restricted") 
     print("*"*40)
-    return system_reply
+
+    send_hil.hil_send_discord("user_restricted. needs answer", id)    
+    return gen_results 
 
 
 

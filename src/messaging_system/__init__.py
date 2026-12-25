@@ -12,7 +12,7 @@ from messaging_system.spam.spam_check import spam_checker
 
 #senders, un, and hils
 from messaging_system.messaging.senders import send_blooio_message, send_meta_message, send_test_site
-from messaging_system.hils.send_hil import hil_send_textbelt, hil_send_discord
+from messaging_system.hils.send_hil import hil_send_textbelt, hil_send_discord, dev_send_discord
 from messaging_system.messaging.username import username
 
 #logging to dashes
