@@ -1,12 +1,10 @@
 #router, state create, and send reply 
-from messaging_system.state_create import state_create
-from messaging_system.router import router
+from messaging_system.state_create import user_message_create,state_create
 from messaging_system.send_reply import send_reply
+from messaging_system.router import router, restricted_router
 
 #branches
-from messaging_system.branches import fsa_branches 
-from messaging_system.branches import non_fsa_branches 
-
+from messaging_system.branches import non_fsa_branches, fsa_branches
 #spam check
 from messaging_system.spam.spam_check import spam_checker
 

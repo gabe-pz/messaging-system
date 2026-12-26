@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "messaging-system"
-version = "0.3.7"
+version = "0.3.8"
 description = "a package meant for intelligent and consistent processing of messages on behalf of a service based business"
 readme = "README.md"
 authors = [{name = "Gabe", email = "gperez58857@gmail.com"}]
